@@ -13,28 +13,19 @@ type Product = {
   note: string;
   image: string;
   imageAlt: string;
+  photos?: { label: string; image: string }[];
 };
 
 const products: Product[] = [
-  { id: "sports-shoes", name: "REDTAPE Sports Shoes", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "White / Grey · running, walking & sports", image: "/products/sports-shoes.jpg", imageAlt: "White and grey REDTAPE sports shoe from Turquoise's Instagram" },
-  { id: "sports-shoes-blue", name: "REDTAPE Sports Shoes", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "White / Light Blue", image: "/products/sports-shoes.jpg", imageAlt: "White and light blue REDTAPE sports shoe from Turquoise's Instagram" },
-  { id: "sports-shoes-aqua", name: "REDTAPE Sports Shoes", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "White / Aqua", image: "/products/sports-shoes.jpg", imageAlt: "White and aqua REDTAPE sports shoe from Turquoise's Instagram" },
-  { id: "sports-shoes-black", name: "REDTAPE Sports Shoes", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "White / Black", image: "/products/sports-shoes.jpg", imageAlt: "White and black REDTAPE sports shoe from Turquoise's Instagram" },
-  { id: "henley-maroon", name: "Long-sleeve Henley T-shirt", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Maroon", image: "/products/henley.jpg", imageAlt: "Maroon long-sleeve Henley shirt from Turquoise's Instagram" },
-  { id: "henley-chocolate", name: "Long-sleeve Henley T-shirt", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Chocolate", image: "/products/henley.jpg", imageAlt: "Chocolate long-sleeve Henley shirt from Turquoise's Instagram" },
-  { id: "henley-black", name: "Long-sleeve Henley T-shirt", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Black", image: "/products/henley.jpg", imageAlt: "Black long-sleeve Henley shirt from Turquoise's Instagram" },
-  { id: "straight-jeans", name: "Straight-leg Jeans", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Black washed", image: "/products/jeans.jpg", imageAlt: "Black washed straight-leg jeans from Turquoise's Instagram" },
-  { id: "jeans-black", name: "Straight-leg Jeans", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Solid black", image: "/products/jeans.jpg", imageAlt: "Solid black straight-leg jeans from Turquoise's Instagram" },
-  { id: "jeans-white", name: "Straight-leg Jeans", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Solid white", image: "/products/jeans.jpg", imageAlt: "Solid white straight-leg jeans from Turquoise's Instagram" },
-  { id: "jeans-blue", name: "Straight-leg Jeans", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Light blue", image: "/products/jeans.jpg", imageAlt: "Light blue straight-leg jeans from Turquoise's Instagram" },
-  { id: "chelsea", name: "Chelsea Boots", category: "Footwear", price: 1200, original: 2400, sizes: "40–44", note: "A timeless wardrobe staple", image: "/products/chelsea.jpg", imageAlt: "Black Chelsea boot from Turquoise's Instagram" },
-  { id: "chelsea-matte-suede", name: "Matte Black Suede Chelsea Boots", category: "Premium footwear", sizes: "Ask us", note: "Matte suede · classic slip-on", image: "/products/chelsea.jpg", imageAlt: "Matte black suede Chelsea boot from Turquoise's Instagram" },
-  { id: "cow-leather-chelsea", name: "Premium Black Chelsea Boots", category: "Premium footwear", price: 1999, original: 3000, sizes: "40–46", note: "100% genuine cow leather · 6-month warranty", image: "/products/cow-leather-chelsea.jpg", imageAlt: "Premium black genuine cow-leather Chelsea boots from Turquoise's Instagram" },
-  { id: "hoodie", name: "Premium Minimal Hoodie", category: "Essentials", sizes: "Ask us", note: "Relaxed fit · streetwear style", image: "/products/henley.jpg", imageAlt: "Premium minimal hoodie from Turquoise's Instagram" },
-  { id: "redtape-casual-white", name: "REDTAPE Casual Shoes", category: "Footwear", sizes: "Ask us", note: "White · for walking & everyday wear", image: "/products/sports-shoes.jpg", imageAlt: "White REDTAPE casual shoe from Turquoise's Instagram" },
-  { id: "redtape-casual-mix", name: "REDTAPE Casual Shoes", category: "Footwear", sizes: "Ask us", note: "White / Black / Grey", image: "/products/sports-shoes.jpg", imageAlt: "White, black and grey REDTAPE casual shoes from Turquoise's Instagram" },
-  { id: "single-sole-men", name: "Single-sole Casual Shoes", category: "Footwear", sizes: "Ask us", note: "Casual style · men", image: "/products/chelsea.jpg", imageAlt: "Men's single-sole casual shoes from Turquoise's Instagram" },
-  { id: "single-sole-women", name: "Single-sole Casual Shoes", category: "Footwear", sizes: "Ask us", note: "Casual style · women", image: "/products/chelsea.jpg", imageAlt: "Women's single-sole casual shoes from Turquoise's Instagram" },
+  { id: "sports-shoes", name: "REDTAPE Sports Shoes", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports.jpg", imageAlt: "REDTAPE sports shoes from Turquoise's Instagram posts", photos: [{ label: "Navy", image: "/products/ig-sports.jpg" }, { label: "White / Grey", image: "/products/ig-sports-grey.jpg" }, { label: "White / Light Blue", image: "/products/ig-sports-blue.jpg" }, { label: "White / Aqua", image: "/products/ig-sports-aqua.jpg" }, { label: "White / Black", image: "/products/ig-sports-black.jpg" }] },
+  { id: "redtape-casual", name: "REDTAPE Casual Shoes", category: "Footwear", sizes: "Ask us", note: "For fashion, walking & everyday wear", image: "/products/ig-redtape-casual.jpg", imageAlt: "REDTAPE casual shoes from Turquoise's Instagram posts", photos: [{ label: "White", image: "/products/ig-redtape-casual.jpg" }, { label: "White / Black / Grey", image: "/products/ig-redtape-mix.jpg" }] },
+  { id: "straight-jeans", name: "Straight-leg Jeans", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut · four colours", image: "/products/ig-jeans.jpg", imageAlt: "Straight-leg jeans from Turquoise's Instagram posts", photos: [{ label: "Black washed", image: "/products/ig-jeans-washed.jpg" }, { label: "Solid black", image: "/products/ig-jeans-black.jpg" }, { label: "Solid white", image: "/products/ig-jeans-white.jpg" }, { label: "Light blue", image: "/products/ig-jeans-blue.jpg" }] },
+  { id: "henley", name: "Long-sleeve Henley T-shirt", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long sleeve · three colours", image: "/products/ig-henley-maroon.jpg", imageAlt: "Long-sleeve Henley shirts from Turquoise's Instagram posts", photos: [{ label: "Maroon", image: "/products/ig-henley-maroon.jpg" }, { label: "Chocolate", image: "/products/ig-henley-chocolate.jpg" }, { label: "Black", image: "/products/ig-henley-black.jpg" }] },
+  { id: "chelsea", name: "Chelsea Boots", category: "Footwear", price: 1200, original: 2400, sizes: "40–44", note: "Classic Chelsea style", image: "/products/ig-shoe-wingtip.jpg", imageAlt: "Chelsea boots from Turquoise's Instagram post" },
+  { id: "chelsea-matte-suede", name: "Matte Black Suede Chelsea Boots", category: "Premium footwear", sizes: "Ask us", note: "Matte suede · classic slip-on", image: "/products/ig-chelsea-suede.jpg", imageAlt: "Matte black suede Chelsea boots from Turquoise's Instagram post" },
+  { id: "cow-leather-chelsea", name: "Premium Black Chelsea Boots", category: "Premium footwear", price: 1999, original: 3000, sizes: "40–46", note: "100% genuine cow leather · 6-month warranty", image: "/products/ig-chelsea-leather.jpg", imageAlt: "Premium black leather Chelsea boots from Turquoise's Instagram post" },
+  { id: "hoodie", name: "Premium Minimal Hoodie", category: "Essentials", sizes: "Ask us", note: "Relaxed fit · streetwear style", image: "/products/ig-hoodie.jpg", imageAlt: "Premium minimal hoodie from Turquoise's Instagram post" },
+  { id: "single-sole", name: "Single-sole Casual Shoes", category: "Footwear", sizes: "Ask us", note: "Casual styles for men & women", image: "/products/ig-shoe-casual.jpg", imageAlt: "Single-sole casual shoes for men and women from Turquoise's Instagram posts", photos: [{ label: "Style 1", image: "/products/ig-shoe-casual.jpg" }, { label: "Style 2", image: "/products/ig-single-sole.jpg" }] },
 ];
 
 const categories = ["All", "Footwear", "Denim", "Essentials", "Premium footwear"];
@@ -49,6 +40,7 @@ export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const [selectedPhotos, setSelectedPhotos] = useState<Record<string, string>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,7 +69,7 @@ export default function Home() {
 
   const orderText = [
     "Hello TURQUOISE! I'd like to place an order:",
-    ...cartItems.map((product) => `• ${product.name} (${product.note}) | Size: ${selectedSizes[product.id] || "Not selected"} | Qty: ${cart[product.id]} | ${money((product.price || 0) * cart[product.id])}`),
+    ...cartItems.map((product) => `• ${product.name}${selectedPhotos[product.id] || product.photos?.[0]?.label ? ` · ${selectedPhotos[product.id] || product.photos?.[0]?.label}` : ""} | Size: ${selectedSizes[product.id] || "Not selected"} | Qty: ${cart[product.id]} | ${money((product.price || 0) * cart[product.id])}`),
     `Subtotal: ${money(subtotal)}`,
     customer.deliveryZone ? `Delivery (${customer.deliveryZone}): ${money(delivery)}` : "Delivery area: To be confirmed",
     customer.payment === "Online card payment" ? `Payment: Online card to be arranged with Turquoise (5% discount: -${money(subtotal - cardTotal)})` : "Payment: Cash on Delivery",
@@ -160,13 +152,14 @@ export default function Home() {
         <div className="filters" aria-label="Filter products">{categories.map((category) => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
         <div className="product-grid">
           {visibleProducts.map((product) => <article className="product-card" key={product.id}>
-            <div className="product-art"><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/>{product.original && <span className="sale-tag">50% OFF</span>}</div>
+            <div className="product-art"><Image src={product.photos?.find((photo) => photo.label === selectedPhotos[product.id])?.image || product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/>{product.price && product.original && <span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% OFF</span>}</div>
             <div className="product-info"><div><p className="product-category">{product.category}</p><h3>{product.name}</h3><p className="sizes">Sizes: {product.sizes}</p></div><div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <del>{money(product.original)}</del>}</> : <strong>Ask for price</strong>}</div></div>
             <p className="product-note">{product.note}</p>
+            {product.photos && product.photos.length > 1 && <div className="product-variants" aria-label={`Choose a ${product.name} colour or style`}>{product.photos.map((photo) => <button type="button" key={photo.label} className={`product-variant${(selectedPhotos[product.id] || product.photos?.[0].label) === photo.label ? " active" : ""}`} onClick={() => setSelectedPhotos((current) => ({ ...current, [product.id]: photo.label }))}>{photo.label}</button>)}</div>}
             {product.price ? <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span aria-hidden="true">＋</span></button> : <a className="add-button" href={`${instagram}direct/inbox/`} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
           </article>)}
         </div>
-        <p className="catalog-note">Product styles and colour options are based on Turquoise’s Instagram posts. Photos are representative previews; message us for the exact colour, size, price and availability before ordering.</p>
+        <p className="catalog-note">One card per product, with Instagram-posted colours grouped together. Message us to confirm your colour, size and availability before ordering.</p>
       </section>
 
       <section className="brand-note" id="about">
@@ -208,7 +201,7 @@ export default function Home() {
         <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title">
           <div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2 id="bag-title">Your bag <span>({cartQuantity})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
           {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map((product) => <div className="bag-line" key={product.id}>
-            <div><b>{product.name}</b><small>{product.note} · Available sizes: {product.sizes}</small><select aria-label={`Choose size for ${product.name}`} value={selectedSizes[product.id] || ""} onChange={(event) => setSelectedSizes({ ...selectedSizes, [product.id]: event.target.value })}><option value="">Choose size</option>{(product.category === "Essentials" ? ["S", "M", "L", "XL", "XXL"] : product.category === "Denim" ? ["30", "32", "34", "36", "38"] : ["40", "41", "42", "43", "44", "45", "46"]).map((size) => <option key={size}>{size}</option>)}</select><strong>{money(product.price || 0)}</strong></div>
+            <div><b>{product.name}</b><small>{product.note}{selectedPhotos[product.id] || product.photos?.[0]?.label ? ` · ${selectedPhotos[product.id] || product.photos?.[0]?.label}` : ""} · Available sizes: {product.sizes}</small><select aria-label={`Choose size for ${product.name}`} value={selectedSizes[product.id] || ""} onChange={(event) => setSelectedSizes({ ...selectedSizes, [product.id]: event.target.value })}><option value="">Choose size</option>{(product.category === "Essentials" ? ["S", "M", "L", "XL", "XXL"] : product.category === "Denim" ? ["30", "32", "34", "36", "38"] : ["40", "41", "42", "43", "44", "45", "46"]).map((size) => <option key={size}>{size}</option>)}</select><strong>{money(product.price || 0)}</strong></div>
             <div className="quantity"><button onClick={() => change(product.id, -1)} aria-label={`Remove one ${product.name}`}>−</button><span>{cart[product.id]}</span><button onClick={() => change(product.id, 1)} aria-label={`Add one ${product.name}`}>＋</button></div>
           </div>)}</div>}
           <div className="drawer-total"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><small>Delivery is calculated at checkout. Online card payments receive an extra 5% discount arranged with Turquoise.</small><button className="button-primary full" disabled={!cartItems.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout <span aria-hidden="true">↗</span></button></div>
