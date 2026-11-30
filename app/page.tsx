@@ -1,9 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
 import Image from "next/image";
+import { useMemo, useState } from "react";
 
-type Product = { id: string; name: string; category: string; price: number; original: number; sizes: string; note: string; image: string; imageAlt: string };
+type Product = {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  original: number;
+  sizes: string;
+  note: string;
+  image: string;
+  imageAlt: string;
+};
+
 const products: Product[] = [
   { id: "sports-shoes", name: "Sports Shoes", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "REDTAPE · White / Grey", image: "/products/sports-shoes.jpg", imageAlt: "White and grey REDTAPE sports shoe from Turquoise's Instagram" },
   { id: "henley", name: "Henley T-shirts", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long sleeve · Maroon", image: "/products/henley.jpg", imageAlt: "Maroon long-sleeve Henley shirt from Turquoise's Instagram" },
@@ -11,8 +22,14 @@ const products: Product[] = [
   { id: "chelsea", name: "Chelsea Boots", category: "Footwear", price: 1200, original: 2400, sizes: "40–44", note: "A timeless wardrobe staple", image: "/products/chelsea.jpg", imageAlt: "Black Chelsea boot from Turquoise's Instagram" },
   { id: "cow-leather-chelsea", name: "Cow-leather Chelsea Boots", category: "Premium footwear", price: 2000, original: 4000, sizes: "40–44", note: "Genuine cow leather", image: "/products/cow-leather-chelsea.jpg", imageAlt: "Black genuine cow-leather Chelsea boots from Turquoise's Instagram" },
 ];
+
 const categories = ["All", "Footwear", "Denim", "Essentials", "Premium footwear"];
 const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
+const instagram = "https://www.instagram.com/turquoise_official_bd/";
+
+function ChevronUp() {
+  return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m3.5 10 4.5-4 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -20,94 +37,186 @@ export default function Home() {
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", deliveryZone: "", payment: "Cash on Delivery" });
   const [copied, setCopied] = useState(false);
 
-  const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter(p => p.category === activeCategory), [activeCategory]);
-  const cartItems = products.filter(p => cart[p.id]);
-  const subtotal = cartItems.reduce((sum, p) => sum + p.price * cart[p.id], 0);
-  const cardTotal = Math.round(subtotal * 0.95 * 100) / 100;
+  const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter((product) => product.category === activeCategory), [activeCategory]);
+  const cartItems = products.filter((product) => cart[product.id]);
+  const cartQuantity = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
+  const subtotal = cartItems.reduce((sum, product) => sum + product.price * cart[product.id], 0);
+  const cardTotal = Math.round(subtotal * 0.95);
   const delivery = customer.deliveryZone === "Inside Dhaka" ? 70 : 100;
   const total = (customer.payment === "Online card payment" ? cardTotal : subtotal) + (customer.deliveryZone ? delivery : 0);
 
-  function add(id: string) { setCart(old => ({ ...old, [id]: (old[id] || 0) + 1 })); }
-  function change(id: string, amount: number) { setCart(old => { const next = { ...old, [id]: (old[id] || 0) + amount }; if (next[id] <= 0) delete next[id]; return next; }); }
+  function add(id: string) {
+    setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+  }
+
+  function change(id: string, amount: number) {
+    setCart((current) => {
+      const next = { ...current, [id]: (current[id] || 0) + amount };
+      if (next[id] <= 0) delete next[id];
+      return next;
+    });
+  }
+
   const orderText = [
     "Hello TURQUOISE! I'd like to place an order:",
-    ...cartItems.map(p => `• ${p.name} | Size: ${selectedSizes[p.id] || "Not selected"} | Qty: ${cart[p.id]} | ${money(p.price * cart[p.id])}`),
+    ...cartItems.map((product) => `• ${product.name} | Size: ${selectedSizes[product.id] || "Not selected"} | Qty: ${cart[product.id]} | ${money(product.price * cart[product.id])}`),
     `Subtotal: ${money(subtotal)}`,
     customer.deliveryZone ? `Delivery (${customer.deliveryZone}): ${money(delivery)}` : "Delivery area: To be confirmed",
     customer.payment === "Online card payment" ? `Payment: Online card to be arranged with Turquoise (5% discount: -${money(subtotal - cardTotal)})` : "Payment: Cash on Delivery",
     customer.deliveryZone ? `Estimated total: ${money(total)}` : "Estimated total: To be confirmed after delivery area selection",
-    `Customer: ${customer.name}`, `Phone: ${customer.phone}`, `Address: ${customer.address}`,
-    "Please confirm availability and the final delivery charge."
+    `Customer: ${customer.name}`,
+    `Phone: ${customer.phone}`,
+    `Address: ${customer.address}`,
+    "Please confirm availability and the final delivery charge.",
   ].join("\n");
 
   async function copyOrder() {
-    try { await navigator.clipboard.writeText(orderText); setCopied(true); }
-    catch { setCopied(false); }
+    try {
+      await navigator.clipboard.writeText(orderText);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function closeMenu() {
+    setMenuOpen(false);
   }
 
   return (
     <main>
-      <div className="announcement">50% OFF selected styles · Nationwide delivery across Bangladesh</div>
-      <header className="header">
-        <a className="wordmark" href="#" aria-label="Turquoise home">TURQUOISE<span>®</span><small>STYLE, MADE YOURS</small></a>
-        <nav><a href="#collection">Shop</a><a href="#why-us">Why Turquoise</a><a href="#help">Help & policies</a></nav>
-        <button className="bag-button" onClick={() => setCartOpen(true)}>Bag <span>{Object.values(cart).reduce((a,b)=>a+b,0)}</span></button>
+      <header className="site-header">
+        <a className="wordmark" href="#home" aria-label="Turquoise home">Turquoise<sup>®</sup></a>
+        <div className="header-actions">
+          <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Open shopping bag, ${cartQuantity} items`}>
+            Bag <span>{cartQuantity}</span>
+          </button>
+          <button className="menu-button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-controls="site-menu">
+            {menuOpen ? "Close" : "Menu"}<ChevronUp />
+          </button>
+        </div>
       </header>
 
-      <section className="hero">
-        <div className="hero-copy">
+      <div className={`menu-overlay${menuOpen ? " is-open" : ""}`} id="site-menu" aria-hidden={!menuOpen}>
+        <nav className="menu-nav" aria-label="Main navigation">
+          <a href="#collection" onClick={closeMenu}>Shop styles</a>
+          <a href="#delivery" onClick={closeMenu}>Delivery</a>
+          <a href="#exchange" onClick={closeMenu}>Exchange</a>
+          <a href="#faq" onClick={closeMenu}>FAQs</a>
+          <a href="#contact" onClick={closeMenu}>Get in touch</a>
+        </nav>
+        <div className="menu-footer"><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a></div>
+      </div>
+
+      <section className="hero" id="home">
+        <div className="hero-curves hero-curves-left" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`left-${index}`} style={{ width: `${60 + index * 10}px`, left: `${index * 2.15}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
+        <div className="hero-curves hero-curves-right" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`right-${index}`} style={{ width: `${60 + index * 10}px`, right: `${index * 2.15}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
+        <div className="hero-curves hero-curves-top" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`top-${index}`} style={{ height: `${35 + index * 8}px`, top: `${index * 2}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
+        <div className="hero-content">
           <p className="eyebrow">THE TURQUOISE EDIT · BANGLADESH</p>
-          <h1>Good style.<br/><em>Every day.</em></h1>
-          <p className="hero-description">Thoughtful everyday picks, from easy essentials to shoes that finish the look. Find your next favourite.</p>
-          <a className="primary-button" href="#collection">Explore the collection <span>↗</span></a>
-          <div className="hero-footnote"><span>01 / EVERYDAY STYLE</span><span>DELIVERING NATIONWIDE</span></div>
+          <div className="service-ticker" aria-label="Footwear, denim, essentials, nationwide delivery, easy exchange">
+            <div className="ticker-track">{Array.from({ length: 4 }, (_, row) => <div className="ticker-group" key={row} aria-hidden={row > 0}>{["Footwear", "Denim", "Everyday essentials", "Nationwide delivery", "Easy exchange"].map((item) => <span className="ticker-item" key={`${row}-${item}`}>{item}</span>)}</div>)}</div>
+          </div>
+          <h1>Good style,<br /><span className="serif-italic">your way.</span></h1>
+          <p className="hero-subtitle">Everyday pieces, thoughtfully chosen. Find your next favourite at Turquoise Bangladesh.</p>
+          <div className="hero-ctas">
+            <a className="button-primary" href="#collection">Shop the edit <span aria-hidden="true">↗</span></a>
+            <a className="social-cta" href={instagram} target="_blank" rel="noreferrer">
+              <span className="instagram-mark" aria-hidden="true">◎</span>
+              <span className="social-copy"><strong>See us on Instagram</strong><small>Browse colours & details</small></span>
+              <span className="status-dot" aria-hidden="true" />
+            </a>
+          </div>
         </div>
-        <div className="hero-art" aria-label="Turquoise brand artwork">
-          <div className="art-orbit orbit-one"></div><div className="art-orbit orbit-two"></div>
-          <div className="art-disc"><span>T</span></div>
-          <div className="art-caption">THE NEW<br/>EVERYDAY</div>
-          <div className="art-stamp">TQ<br/>BD</div>
-        </div>
+        <div className="hero-bottom-fade" aria-hidden="true" />
+        <div className="hero-index"><span>01 / EVERYDAY STYLE</span><span>DELIVERING NATIONWIDE</span></div>
       </section>
 
-      <section className="trust-strip"><div><b>50%</b><span>OFF listed styles</span></div><div><b>৳70</b><span>Dhaka delivery</span></div><div><b>7 DAYS</b><span>Easy exchange</span></div><div><b>5% EXTRA</b><span>Card discount arranged with Turquoise</span></div></section>
+      <section className="trust-section" aria-label="Turquoise shopping details">
+        <p className="trust-label">A little more ease, with every order.</p>
+        <div className="trust-marquee"><div className="trust-track">{Array.from({ length: 4 }, (_, row) => <div className="trust-group" key={row} aria-hidden={row > 0}>{["50% OFF SELECTED STYLES", "CASH ON DELIVERY", "7-DAY EXCHANGE", "DELIVERY ACROSS BANGLADESH"].map((item) => <span className="trust-wordmark" key={`${row}-${item}`}>{item}<i>·</i></span>)}</div>)}</div></div>
+      </section>
 
       <section className="collection section" id="collection">
-        <div className="section-heading"><div><p className="eyebrow">CURATED FOR YOUR EVERYDAY</p><h2>Find your <em>fit.</em></h2></div><p>Explore the styles currently available at Turquoise.</p></div>
-        <div className="filters" aria-label="Filter products">{categories.map(category => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
+        <div className="section-heading"><div><p className="eyebrow">CURATED FOR YOUR EVERYDAY</p><h2>Find your <span className="serif-italic">fit.</span></h2></div><p>Explore the styles currently available at Turquoise.</p></div>
+        <div className="filters" aria-label="Filter products">{categories.map((category) => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
         <div className="product-grid">
-          {visibleProducts.map((product, index) => <article className="product-card" key={product.id}>
-            <div className={"product-art product-art-" + index}><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/><span className="sale-tag">50% OFF</span><span className="art-index">TQ / 0{products.indexOf(product)+1}</span></div>
+          {visibleProducts.map((product) => <article className="product-card" key={product.id}>
+            <div className="product-art"><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/><span className="sale-tag">50% OFF</span></div>
             <div className="product-info"><div><p className="product-category">{product.category}</p><h3>{product.name}</h3><p className="sizes">Sizes: {product.sizes}</p></div><div className="price-block"><strong>{money(product.price)}</strong><del>{money(product.original)}</del></div></div>
             <p className="product-note">{product.note}</p>
-            <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span>＋</span></button>
+            <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span aria-hidden="true">＋</span></button>
           </article>)}
         </div>
         <p className="catalog-note">Photos are from Turquoise’s Instagram. Message us to confirm the exact colour, size and availability before ordering.</p>
       </section>
 
-      <section className="promo-band" id="why-us"><div><p className="eyebrow">A LITTLE MORE VALUE</p><h2>More reasons<br/><em>to say yes.</em></h2></div><div className="promo-points"><p><b>50% off</b><span>Current listed styles</span></p><p><b>Extra 5% off</b><span>Card payment arranged with Turquoise</span></p><p><b>7-day exchange</b><span>Both-way delivery paid by Turquoise</span></p></div></section>
+      <section className="brand-note" id="about">
+        <p className="eyebrow">STYLE, MADE YOURS</p>
+        <h2>The pieces you reach for,<br /><span className="serif-italic">again and again.</span></h2>
+        <a href={instagram} target="_blank" rel="noreferrer" className="text-link">Follow the Turquoise edit <span aria-hidden="true">↗</span></a>
+      </section>
 
-      <section className="delivery section"><div><p className="eyebrow">FROM US TO YOU</p><h2>Delivered<br/><em>to your door.</em></h2></div><div className="delivery-cards"><div><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></div><div><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></div><div><span>03 / PAYMENT</span><strong>COD</strong><p>Cash on Delivery available</p></div></div></section>
+      <section className="delivery-section section" id="delivery">
+        <div className="section-heading delivery-heading"><div><p className="eyebrow">FROM US TO YOU</p><h2>Delivered<br /><span className="serif-italic">to your door.</span></h2></div><p>Choose your area at checkout to see the delivery estimate.</p></div>
+        <div className="delivery-cards">
+          <article><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></article>
+          <article><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></article>
+          <article><span>03 / PAYMENT</span><strong>COD</strong><p>Cash on Delivery available</p></article>
+        </div>
+      </section>
 
-      <footer id="help"><div className="footer-top"><a className="wordmark footer-mark" href="#">TURQUOISE<span>®</span><small>STYLE, MADE YOURS</small></a><p>Everyday style, thoughtfully chosen.<br/>Made for the way you move.</p><div className="social-links"><a href="https://www.instagram.com/turquoise_official_bd/" target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/share/1AEGd9kFDD/" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
-      <div className="footer-bottom"><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div></footer>
+      <section className="exchange-section" id="exchange">
+        <div><p className="eyebrow">A BETTER FIT, WITHOUT THE FUSS</p><h2>7-day<br /><span className="serif-italic">exchange.</span></h2></div>
+        <div className="exchange-detail"><span className="exchange-number">07</span><p>Request an exchange within 7 days of receiving your order. Turquoise covers both delivery charges for an exchange.</p><a href="#faq" className="text-link">Read the details <span aria-hidden="true">↗</span></a></div>
+      </section>
 
-      {cartOpen && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setCartOpen(false); }}><aside className="drawer"><div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your bag <span>({cartItems.length})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)}>×</button></div>
-        {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map(p => <div className="bag-line" key={p.id}><div><b>{p.name}</b><small>Available sizes: {p.sizes}</small><select aria-label={"Choose size for " + p.name} value={selectedSizes[p.id] || ""} onChange={e=>setSelectedSizes({...selectedSizes,[p.id]:e.target.value})}><option value="">Choose size</option>{(p.id === "henley" ? ["S","M","L","XL","XXL"] : p.id === "straight-jeans" ? ["30","32","34","36","38"] : ["40","41","42","43","44"]).map(size=><option key={size}>{size}</option>)}</select><strong>{money(p.price)}</strong></div><div className="quantity"><button onClick={() => change(p.id,-1)}>−</button><span>{cart[p.id]}</span><button onClick={() => change(p.id,1)}>＋</button></div></div>)}</div>}
-        <div className="drawer-total"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><small>Delivery is calculated at checkout. Online card payments receive an extra 5% discount.</small><button className="primary-button full" disabled={!cartItems.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout ↗</button></div>
-      </aside></div>}
+      <section className="faq-section section" id="faq">
+        <div className="section-heading"><div><p className="eyebrow">GOOD TO KNOW</p><h2>A few <span className="serif-italic">answers.</span></h2></div><p>Need a hand? Message us on Instagram.</p></div>
+        <div className="faq-list">
+          <details><summary>How do I place an order?<span>＋</span></summary><p>Add your styles to the bag, choose sizes and delivery area, then copy your order details. Send them to Turquoise on Instagram so the team can confirm availability and your final total.</p></details>
+          <details><summary>How much is delivery?<span>＋</span></summary><p>Delivery is ৳70 inside Dhaka and ৳100 outside Dhaka. Cash on Delivery is available.</p></details>
+          <details><summary>Can I pay online?<span>＋</span></summary><p>An extra 5% discount is available for online card payment. Arrange payment with Turquoise in Instagram chat; this website does not process payments.</p></details>
+          <details><summary>What is the exchange policy?<span>＋</span></summary><p>You can request an exchange within 7 days of receiving your product. Turquoise pays both delivery charges for the exchange. Ask us about product-condition requirements before ordering.</p></details>
+        </div>
+      </section>
 
-      {checkoutOpen && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setCheckoutOpen(false); }}><section className="checkout-modal"><div className="drawer-head"><div><p className="eyebrow">ALMOST YOURS</p><h2>Order details</h2></div><button className="close-button" onClick={() => setCheckoutOpen(false)}>×</button></div>
-        <div className="form-grid"><label>Full name<input value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder="Your name"/></label><label>Phone number<input value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="01XXXXXXXXX"/></label><label className="wide">Full delivery address<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})} placeholder="House, road, area, district"/></label><label className="wide">Delivery area<select value={customer.deliveryZone} onChange={e=>setCustomer({...customer,deliveryZone:e.target.value})}><option value="">Choose delivery area</option><option>Inside Dhaka</option><option>Outside Dhaka</option></select></label><label className="wide">Payment method<select value={customer.payment} onChange={e=>setCustomer({...customer,payment:e.target.value})}><option>Cash on Delivery</option><option value="Online card payment">Online card · arrange with Turquoise</option></select></label></div>
-        <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Online card payment" && <div><span>Extra 5% card discount</span><b>−{money(subtotal-cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
-        <p className="checkout-disclaimer">This page prepares your order details but does not submit an order or process payment. If you choose card, Turquoise will confirm how to pay and apply the extra 5% discount in Instagram chat. Sizes, stock and delivery are confirmed before the order is final.</p>
-        <button className="primary-button full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !customer.deliveryZone || !cartItems.length || cartItems.some(p => !selectedSizes[p.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
-        <a className="social-order" href="https://www.instagram.com/turquoise_official_bd/" target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
-      </section></div>}
+      <footer className="site-footer" id="contact">
+        <div className="footer-main"><div><a className="wordmark footer-wordmark" href="#home">Turquoise<sup>®</sup></a><p>Everyday style, thoughtfully chosen.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/share/1AEGd9kFDD/" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
+      </footer>
+
+      {cartOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
+        <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title">
+          <div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2 id="bag-title">Your bag <span>({cartQuantity})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
+          {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map((product) => <div className="bag-line" key={product.id}>
+            <div><b>{product.name}</b><small>Available sizes: {product.sizes}</small><select aria-label={`Choose size for ${product.name}`} value={selectedSizes[product.id] || ""} onChange={(event) => setSelectedSizes({ ...selectedSizes, [product.id]: event.target.value })}><option value="">Choose size</option>{(product.id === "henley" ? ["S", "M", "L", "XL", "XXL"] : product.id === "straight-jeans" ? ["30", "32", "34", "36", "38"] : ["40", "41", "42", "43", "44"]).map((size) => <option key={size}>{size}</option>)}</select><strong>{money(product.price)}</strong></div>
+            <div className="quantity"><button onClick={() => change(product.id, -1)} aria-label={`Remove one ${product.name}`}>−</button><span>{cart[product.id]}</span><button onClick={() => change(product.id, 1)} aria-label={`Add one ${product.name}`}>＋</button></div>
+          </div>)}</div>}
+          <div className="drawer-total"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><small>Delivery is calculated at checkout. Online card payments receive an extra 5% discount arranged with Turquoise.</small><button className="button-primary full" disabled={!cartItems.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout <span aria-hidden="true">↗</span></button></div>
+        </aside>
+      </div>}
+
+      {checkoutOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false); }}>
+        <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+          <div className="drawer-head"><div><p className="eyebrow">ALMOST YOURS</p><h2 id="checkout-title">Order details</h2></div><button className="close-button" onClick={() => setCheckoutOpen(false)} aria-label="Close order details">×</button></div>
+          <div className="form-grid">
+            <label>Full name<input value={customer.name} onChange={(event) => setCustomer({ ...customer, name: event.target.value })} placeholder="Your name" autoComplete="name" /></label>
+            <label>Phone number<input value={customer.phone} onChange={(event) => setCustomer({ ...customer, phone: event.target.value })} placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" /></label>
+            <label className="wide">Full delivery address<input value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} placeholder="House, road, area, district" autoComplete="street-address" /></label>
+            <label className="wide">Delivery area<select value={customer.deliveryZone} onChange={(event) => setCustomer({ ...customer, deliveryZone: event.target.value })}><option value="">Choose delivery area</option><option>Inside Dhaka</option><option>Outside Dhaka</option></select></label>
+            <label className="wide">Payment method<select value={customer.payment} onChange={(event) => setCustomer({ ...customer, payment: event.target.value })}><option>Cash on Delivery</option><option value="Online card payment">Online card · arrange with Turquoise</option></select></label>
+          </div>
+          <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Online card payment" && <div><span>Extra 5% card discount</span><b>−{money(subtotal - cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
+          <p className="checkout-disclaimer">This page prepares your order details but does not submit an order or process payment. If you choose card, Turquoise will confirm how to pay and apply the extra 5% discount in Instagram chat. Sizes, stock and delivery are confirmed before the order is final.</p>
+          <button className="button-primary full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !customer.deliveryZone || !cartItems.length || cartItems.some((product) => !selectedSizes[product.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
+          <a className="social-order" href={instagram} target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
+        </section>
+      </div>}
     </main>
   );
 }
