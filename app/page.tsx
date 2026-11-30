@@ -159,7 +159,7 @@ export default function Home() {
   const subtotal = cartItems.reduce((sum, product) => sum + (product.price || 0) * cart[product.id], 0);
   const cardTotal = Math.round(subtotal * 0.95);
   const delivery = customer.deliveryZone === "Inside Dhaka" ? 70 : 100;
-  const total = (customer.payment === "Online card payment" ? cardTotal : subtotal) + (customer.deliveryZone ? delivery : 0);
+  const total = (customer.payment === "Visa card" ? cardTotal : subtotal) + (customer.deliveryZone ? delivery : 0);
 
   function add(id: string) {
     setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
@@ -178,7 +178,7 @@ export default function Home() {
     ...cartItems.map((product) => `• ${product.name} | Size: ${selectedSizes[product.id] || "Not selected"} | Qty: ${cart[product.id]} | ${money((product.price || 0) * cart[product.id])}`),
     `Subtotal: ${money(subtotal)}`,
     customer.deliveryZone ? `Delivery (${customer.deliveryZone}): ${money(delivery)}` : "Delivery area: To be confirmed",
-    customer.payment === "Online card payment" ? `Payment: Online card to be arranged with Turquoise (5% discount: -${money(subtotal - cardTotal)})` : "Payment: Cash on Delivery",
+    `Payment method: ${customer.payment}${customer.payment === "Visa card" ? ` (5% discount: -${money(subtotal - cardTotal)}; arrange payment with Turquoise)` : customer.payment === "bKash" || customer.payment === "Nagad" ? " (arrange payment with Turquoise)" : ""}`,
     customer.deliveryZone ? `Estimated total: ${money(total)}` : "Estimated total: To be confirmed after delivery area selection",
     `Customer: ${customer.name}`,
     `Phone: ${customer.phone}`,
@@ -234,7 +234,7 @@ export default function Home() {
         <div className="hero-curves hero-curves-top" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`top-${index}`} style={{ height: `${35 + index * 8}px`, top: `${index * 2}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
         <div className="hero-content">
           <div className="hero-kicker"><span className="turquoise-mark" aria-hidden="true"><i /><i /></span>EVERYDAY STYLE · BANGLADESH</div>
-          <h1>Good style,<br /><span className="serif-italic">your way.</span></h1>
+          <h1>Wear Bold,<br /><span className="serif-italic">Wear TURQUOISE.</span></h1>
           <p className="hero-trust">Everyday pieces, thoughtfully chosen.</p>
           <p className="hero-subtitle">Thoughtful footwear, denim and essentials, picked for the way you live.</p>
           <div className="hero-ctas">
@@ -273,7 +273,7 @@ export default function Home() {
           <div className="feature-detail"><strong>For the everyday</strong><p>From a reliable pair of shoes to pieces you reach for again and again, find your next favourite in the Turquoise edit.</p></div>
           <a className="button-primary" href="#collection">Find your fit <span aria-hidden="true">↗</span></a>
         </div>
-        <div className="feature-image" data-reveal><Image src="/products/ig-hoodie.jpg" alt="Everyday essentials from the Turquoise collection" fill sizes="(max-width: 810px) 100vw, 42vw" priority={false} /></div>
+        <div className="feature-image feature-logo" data-reveal><Image src="https://graph.facebook.com/567799846425965/picture?type=large" alt="Turquoise Bangladesh brand logo" fill sizes="(max-width: 810px) 100vw, 42vw" unoptimized priority={false} /></div>
       </section>
 
       <section className="trust-section" aria-label="Turquoise shopping details">
@@ -307,7 +307,7 @@ export default function Home() {
         <div className="delivery-cards">
           <article><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></article>
           <article><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></article>
-          <article><span>03 / PAYMENT</span><strong>COD</strong><p>Cash on Delivery available</p></article>
+          <article><span>03 / PAYMENT</span><strong>COD · bKash · Nagad · Visa</strong><p>Choose a payment method at checkout. Arrange mobile and card payments with Turquoise.</p></article>
         </div>
       </section>
 
@@ -320,8 +320,8 @@ export default function Home() {
         <div className="section-heading"><div><p className="eyebrow">GOOD TO KNOW</p><h2>A few <span className="serif-italic">answers.</span></h2></div><p>Need a hand? Message us on Instagram.</p></div>
         <div className="faq-list">
           <details><summary>How do I place an order?<span>＋</span></summary><p>Add your styles to the bag, choose sizes and delivery area, then copy your order details. Send them to Turquoise on Instagram so the team can confirm availability and your final total.</p></details>
-          <details><summary>How much is delivery?<span>＋</span></summary><p>Delivery is ৳70 inside Dhaka and ৳100 outside Dhaka. Cash on Delivery is available.</p></details>
-          <details><summary>Can I pay online?<span>＋</span></summary><p>An extra 5% discount is available for online card payment. Arrange payment with Turquoise in Instagram chat; this website does not process payments.</p></details>
+          <details><summary>How much is delivery?<span>＋</span></summary><p>Delivery is ৳70 inside Dhaka and ৳100 outside Dhaka. Pay by Cash on Delivery, bKash, Nagad, or Visa card.</p></details>
+          <details><summary>How do bKash, Nagad, and Visa payments work?<span>＋</span></summary><p>Choose your preferred payment method at checkout. Turquoise will confirm payment details in Instagram chat; this website does not process payments. Visa card payments receive an extra 5% discount.</p></details>
           <details><summary>What is the exchange policy?<span>＋</span></summary><p>You can request an exchange within 7 days of receiving your product. Turquoise pays both delivery charges for the exchange. Ask us about product-condition requirements before ordering.</p></details>
         </div>
       </section>
@@ -350,10 +350,10 @@ export default function Home() {
             <label>Phone number<input value={customer.phone} onChange={(event) => setCustomer({ ...customer, phone: event.target.value })} placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" /></label>
             <label className="wide">Full delivery address<input value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} placeholder="House, road, area, district" autoComplete="street-address" /></label>
             <label className="wide">Delivery area<select value={customer.deliveryZone} onChange={(event) => setCustomer({ ...customer, deliveryZone: event.target.value })}><option value="">Choose delivery area</option><option>Inside Dhaka</option><option>Outside Dhaka</option></select></label>
-            <label className="wide">Payment method<select value={customer.payment} onChange={(event) => setCustomer({ ...customer, payment: event.target.value })}><option>Cash on Delivery</option><option value="Online card payment">Online card · arrange with Turquoise</option></select></label>
+            <label className="wide">Payment method<select value={customer.payment} onChange={(event) => setCustomer({ ...customer, payment: event.target.value })}><option>Cash on Delivery</option><option>bKash</option><option>Nagad</option><option>Visa card</option></select></label>
           </div>
-          <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Online card payment" && <div><span>Extra 5% card discount</span><b>−{money(subtotal - cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
-          <p className="checkout-disclaimer">This page prepares your order details but does not submit an order or process payment. If you choose card, Turquoise will confirm how to pay and apply the extra 5% discount in Instagram chat. Sizes, stock and delivery are confirmed before the order is final.</p>
+          <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Visa card" && <div><span>Extra 5% Visa discount</span><b>−{money(subtotal - cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
+          <p className="checkout-disclaimer">This page prepares your order details but does not submit an order or process payment. Turquoise will confirm bKash, Nagad, or Visa payment instructions in Instagram chat. Visa card payments receive an extra 5% discount. Sizes, stock and delivery are confirmed before the order is final.</p>
           <button className="button-primary full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !customer.deliveryZone || !cartItems.length || cartItems.some((product) => !selectedSizes[product.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
           <a className="social-order" href={instagram} target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
         </section>

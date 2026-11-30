@@ -325,7 +325,7 @@ main { position: relative; }
 .hero-index { color: rgba(16,33,61,.65); }
 .hero-curves-left .curve-line, .hero-curves-right .curve-line, .hero-curves-top .curve-line { border-color: rgba(255,255,255,.72); }
 .hero-curves { display: none; }
-.hero-bottom-fade { background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,.22) 45%, rgba(255,255,255,.76) 100%); }
+.hero-bottom-fade { display: none; }
 .hero-ctas { margin-top: 3px; }
 .button-primary { position: relative; padding-right: 62px; overflow: hidden; background: var(--ink); color: #fff; font-family: "Inter Tight", Inter, sans-serif; font-weight: 500; }
 .button-primary > span { position: absolute; top: 50%; right: 24px; width: 14px; height: 14px; display: grid; place-items: center; border-radius: 50%; transform: translateY(-50%); background: var(--dot); color: transparent; font-size: 12px; transition: width .45s var(--ease), height .45s var(--ease), right .45s var(--ease), color .25s .08s; }
@@ -364,6 +364,10 @@ main { position: relative; }
 .feature-image img { object-fit: cover; object-position: center; transform: scale(1.08); transition: transform 1.4s var(--ease); }
 .feature-image.is-visible img { transform: scale(1); }
 .feature-split:hover .feature-image img { transform: scale(1.035); }
+.feature-image.feature-logo { display: grid; place-items: center; background: #fff; }
+.feature-image.feature-logo::after { display: none; }
+.feature-image.feature-logo img { padding: clamp(28px,7vw,110px); object-fit: contain; transform: none; }
+.feature-image.feature-logo.is-visible img, .feature-split:hover .feature-image.feature-logo img { transform: none; }
 .trust-section, .collection, .brand-note, .delivery-section, .faq-section, .site-footer { background: #fff; }
 .trust-section { border-color: var(--border-soft); }
 .trust-wordmark { color: var(--ink-soft); }
@@ -376,6 +380,8 @@ main { position: relative; }
 .brand-note { background: linear-gradient(130deg,#effcfb 0%,#f7f8ff 100%); }
 .exchange-section { background: var(--panel); }
 .delivery-cards { border-color: var(--border-soft); }
+.delivery-cards article:last-child strong { font-size: clamp(17px,2vw,24px); line-height: 1.2; letter-spacing: -.045em; }
+.delivery-cards article:last-child p { max-width: 250px; line-height: 1.45; }
 .faq-list { border-color: var(--border-soft); }
 
 @media (max-width: 810px) {
