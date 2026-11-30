@@ -449,7 +449,7 @@ main { position: relative; }
 .feature-split:hover .feature-image img { transform: scale(1.035); }
 .feature-image.feature-logo { display: grid; place-items: center; background: #fff; }
 .feature-image.feature-logo::after { display: none; }
-.feature-image.feature-logo img { padding: clamp(28px,7vw,110px); object-fit: contain; transform: none; }
+.feature-image.feature-logo img { padding: clamp(16px,2.5vw,36px); object-fit: contain; transform: none; }
 .feature-image.feature-logo.is-visible img, .feature-split:hover .feature-image.feature-logo img { transform: none; }
 .trust-section, .collection, .brand-note, .delivery-section, .faq-section, .site-footer { background: #fff; }
 .trust-section { border-color: var(--border-soft); }
