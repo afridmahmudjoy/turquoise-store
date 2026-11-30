@@ -39,7 +39,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .menu-footer a { color: var(--text); }
 
 .hero { min-height: 850px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 160px 36px; isolation: isolate; }
-.hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background-image: linear-gradient(rgba(255,255,255,.56), rgba(255,255,255,.56)), url("/brand/hero.webp"); background-size: cover; background-position: center; }
+.hero::before { content: ""; position: absolute; z-index: -2; inset: 0; background-image: linear-gradient(118deg, rgba(27,211,195,.78) 0%, rgba(89,229,216,.66) 44%, rgba(204,248,242,.56) 100%), url("/brand/hero.webp"); background-size: cover; background-position: center; }
 .hero-content { position: relative; z-index: 2; width: min(100%, 720px); display: flex; align-items: center; flex-direction: column; text-align: center; }
 .eyebrow { margin: 0; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .16em; line-height: 1.5; text-transform: uppercase; }
 .service-ticker { width: min(100%, 500px); height: 36px; margin: 24px auto 28px; overflow: hidden; mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%); }
@@ -60,7 +60,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .social-copy strong { font-size: 12px; font-weight: 600; letter-spacing: -.035em; }
 .social-copy small { color: #989898; font-size: 10px; font-weight: 500; }
 .status-dot { width: 8px; height: 8px; margin-left: 3px; border-radius: 50%; background: var(--green); }
-.hero-bottom-fade { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: 178px; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,.4) 42%, #fff 100%); }
+.hero-bottom-fade { position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; height: 178px; pointer-events: none; background: linear-gradient(180deg, transparent 0%, rgba(65,220,207,.16) 38%, #fff 100%); }
 .hero-index { position: absolute; z-index: 2; right: 36px; bottom: 30px; left: 36px; display: flex; justify-content: space-between; color: #555; font-size: 9px; font-weight: 500; letter-spacing: .12em; }
 .hero-curves { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
 .curve-line { position: absolute; top: -18%; height: 136%; display: block; border-radius: 80%; animation: line-pulse 5s ease-in-out infinite; }

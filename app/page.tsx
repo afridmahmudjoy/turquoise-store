@@ -13,36 +13,41 @@ type Product = {
   note: string;
   image: string;
   imageAlt: string;
-  instagramUrl: string;
-  instagramLinkType?: "post" | "profile";
+  instagramPostUrl?: string;
 };
 
 const instagram = "https://www.instagram.com/turquoise.official.bd/";
 const products: Product[] = [
-  { id: "sports-navy", name: "REDTAPE Sports Shoes · Navy", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports.jpg", imageAlt: "Navy REDTAPE sports shoes", instagramUrl: instagram },
-  { id: "sports-white-grey", name: "REDTAPE Sports Shoes · White / Grey", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-grey.jpg", imageAlt: "White and grey REDTAPE sports shoes", instagramUrl: instagram },
-  { id: "sports-white-blue", name: "REDTAPE Sports Shoes · White / Light Blue", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-blue.jpg", imageAlt: "White and light blue REDTAPE sports shoes", instagramUrl: instagram },
-  { id: "sports-white-aqua", name: "REDTAPE Sports Shoes · White / Aqua", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-aqua.jpg", imageAlt: "White and aqua REDTAPE sports shoes", instagramUrl: instagram },
-  { id: "sports-white-black", name: "REDTAPE Sports Shoes · White / Black", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-black.jpg", imageAlt: "White and black REDTAPE sports shoes", instagramUrl: instagram },
-  { id: "redtape-casual-white", name: "REDTAPE Casual Shoes · White", category: "Footwear", sizes: "Ask us", note: "For fashion, walking & everyday wear", image: "/products/ig-redtape-casual.jpg", imageAlt: "White REDTAPE casual shoes", instagramUrl: instagram },
-  { id: "redtape-casual-mix", name: "REDTAPE Casual Shoes · White / Black / Grey", category: "Footwear", sizes: "Ask us", note: "For fashion, walking & everyday wear", image: "/products/ig-redtape-mix.jpg", imageAlt: "White, black and grey REDTAPE casual shoes", instagramUrl: instagram },
-  { id: "jeans-washed-black", name: "Straight-leg Jeans · Black Washed", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-washed.jpg", imageAlt: "Black washed straight-leg jeans", instagramUrl: instagram },
-  { id: "jeans-black", name: "Straight-leg Jeans · Solid Black", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-black.jpg", imageAlt: "Solid black straight-leg jeans", instagramUrl: instagram },
-  { id: "jeans-white", name: "Straight-leg Jeans · Solid White", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-white.jpg", imageAlt: "Solid white straight-leg jeans", instagramUrl: instagram },
-  { id: "jeans-light-blue", name: "Straight-leg Jeans · Light Blue", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-blue.jpg", imageAlt: "Light blue straight-leg jeans", instagramUrl: instagram },
-  { id: "henley-maroon", name: "Long-sleeve Henley · Maroon", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long-sleeve Henley T-shirt", image: "/products/ig-henley-maroon.jpg", imageAlt: "Maroon long-sleeve Henley T-shirt", instagramUrl: "https://www.instagram.com/p/DgWyyRpo0Hl/", instagramLinkType: "post" },
-  { id: "henley-chocolate", name: "Long-sleeve Henley · Chocolate", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long-sleeve Henley T-shirt", image: "/products/ig-henley-chocolate.jpg", imageAlt: "Chocolate long-sleeve Henley T-shirt", instagramUrl: "https://www.instagram.com/p/DgWyrV2o3-B/", instagramLinkType: "post" },
-  { id: "henley-black", name: "Long-sleeve Henley · Black", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long-sleeve Henley T-shirt", image: "/products/ig-henley-black.jpg", imageAlt: "Black long-sleeve Henley T-shirt", instagramUrl: instagram },
-  { id: "chelsea", name: "Chelsea Boots", category: "Footwear", price: 1200, original: 2400, sizes: "40–44", note: "Classic Chelsea style", image: "/products/ig-shoe-wingtip.jpg", imageAlt: "Chelsea boots", instagramUrl: instagram },
-  { id: "chelsea-matte-suede", name: "Matte Black Suede Chelsea Boots", category: "Premium footwear", sizes: "Ask us", note: "Matte suede · classic slip-on", image: "/products/ig-chelsea-suede.jpg", imageAlt: "Matte black suede Chelsea boots", instagramUrl: instagram },
-  { id: "cow-leather-chelsea", name: "Premium Black Chelsea Boots", category: "Premium footwear", price: 1999, original: 3000, sizes: "40–46", note: "100% genuine cow leather · 6-month warranty", image: "/products/ig-chelsea-leather.jpg", imageAlt: "Premium black leather Chelsea boots", instagramUrl: instagram },
-  { id: "hoodie", name: "Premium Minimal Hoodie", category: "Essentials", sizes: "Ask us", note: "Relaxed fit · streetwear style", image: "/products/ig-hoodie.jpg", imageAlt: "Premium minimal hoodie", instagramUrl: instagram },
-  { id: "single-sole-one", name: "Single-sole Casual Shoes · Style 1", category: "Footwear", sizes: "Ask us", note: "Casual style for men & women", image: "/products/ig-shoe-casual.jpg", imageAlt: "Single-sole casual shoe style one", instagramUrl: instagram },
-  { id: "single-sole-two", name: "Single-sole Casual Shoes · Style 2", category: "Footwear", sizes: "Ask us", note: "Casual style for men & women", image: "/products/ig-single-sole.jpg", imageAlt: "Single-sole casual shoe style two", instagramUrl: instagram },
+  { id: "sports-navy", name: "REDTAPE Sports Shoes · Navy", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports.jpg", imageAlt: "Navy REDTAPE sports shoes" },
+  { id: "sports-white-grey", name: "REDTAPE Sports Shoes · White / Grey", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-grey.jpg", imageAlt: "White and grey REDTAPE sports shoes" },
+  { id: "sports-white-blue", name: "REDTAPE Sports Shoes · White / Light Blue", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-blue.jpg", imageAlt: "White and light blue REDTAPE sports shoes" },
+  { id: "sports-white-aqua", name: "REDTAPE Sports Shoes · White / Aqua", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-aqua.jpg", imageAlt: "White and aqua REDTAPE sports shoes" },
+  { id: "sports-white-black", name: "REDTAPE Sports Shoes · White / Black", category: "Footwear", price: 1300, original: 2600, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports-black.jpg", imageAlt: "White and black REDTAPE sports shoes" },
+  { id: "redtape-casual-white", name: "REDTAPE Casual Shoes · White", category: "Footwear", price: 1300, original: 2600, sizes: "40–45", note: "For fashion, walking & everyday wear", image: "/products/ig-redtape-casual.jpg", imageAlt: "White REDTAPE casual shoes" },
+  { id: "redtape-casual-mix", name: "REDTAPE Casual Shoes · White / Black / Grey", category: "Footwear", price: 1300, original: 2600, sizes: "40–45", note: "For fashion, walking & everyday wear", image: "/products/ig-redtape-mix.jpg", imageAlt: "White, black and grey REDTAPE casual shoes" },
+  { id: "jeans-washed-black", name: "Straight-leg Jeans · Black Washed", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-washed.jpg", imageAlt: "Black washed straight-leg jeans" },
+  { id: "jeans-black", name: "Straight-leg Jeans · Solid Black", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-black.jpg", imageAlt: "Solid black straight-leg jeans" },
+  { id: "jeans-white", name: "Straight-leg Jeans · Solid White", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-white.jpg", imageAlt: "Solid white straight-leg jeans" },
+  { id: "jeans-light-blue", name: "Straight-leg Jeans · Light Blue", category: "Denim", price: 800, original: 1600, sizes: "30–38", note: "Straight cut", image: "/products/ig-jeans-blue.jpg", imageAlt: "Light blue straight-leg jeans" },
+  { id: "henley-maroon", name: "Long-sleeve Henley · Maroon", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long-sleeve Henley T-shirt", image: "/products/ig-henley-maroon.jpg", imageAlt: "Maroon long-sleeve Henley T-shirt", instagramPostUrl: "https://www.instagram.com/p/DgWyyRpo0Hl/" },
+  { id: "henley-chocolate", name: "Long-sleeve Henley · Chocolate", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long-sleeve Henley T-shirt", image: "/products/ig-henley-chocolate.jpg", imageAlt: "Chocolate long-sleeve Henley T-shirt", instagramPostUrl: "https://www.instagram.com/p/DgWyrV2o3-B/" },
+  { id: "henley-black", name: "Long-sleeve Henley · Black", category: "Essentials", price: 350, original: 700, sizes: "S–XXL", note: "Long-sleeve Henley T-shirt", image: "/products/ig-henley-black.jpg", imageAlt: "Black long-sleeve Henley T-shirt" },
+  { id: "chelsea", name: "Chelsea Boots", category: "Footwear", price: 1200, original: 2400, sizes: "40–44", note: "Classic Chelsea style", image: "/products/ig-shoe-wingtip.jpg", imageAlt: "Chelsea boots" },
+  { id: "chelsea-matte-suede", name: "Matte Black Suede Chelsea Boots", category: "Premium footwear", price: 1200, original: 2400, sizes: "40–45", note: "Matte suede · classic slip-on", image: "/products/ig-chelsea-suede.jpg", imageAlt: "Matte black suede Chelsea boots" },
+  { id: "cow-leather-chelsea", name: "Premium Black Chelsea Boots", category: "Premium footwear", price: 1999, original: 3000, sizes: "40–46", note: "100% genuine cow leather · 6-month warranty", image: "/products/ig-chelsea-leather.jpg", imageAlt: "Premium black leather Chelsea boots" },
+  { id: "hoodie", name: "Premium Minimal Hoodie", category: "Essentials", price: 600, original: 1200, sizes: "S–XXL", note: "Relaxed fit · streetwear style", image: "/products/ig-hoodie.jpg", imageAlt: "Premium minimal hoodie" },
+  { id: "single-sole-one", name: "Single-sole Casual Shoes · Style 1", category: "Footwear", price: 249, original: 498, sizes: "40–45", note: "Casual style for men & women", image: "/products/ig-shoe-casual.jpg", imageAlt: "Single-sole casual shoe style one" },
+  { id: "single-sole-two", name: "Single-sole Casual Shoes · Style 2", category: "Footwear", price: 249, original: 498, sizes: "40–45", note: "Casual style for men & women", image: "/products/ig-single-sole.jpg", imageAlt: "Single-sole casual shoe style two" },
 ];
 
 const categories = ["All", "Footwear", "Denim", "Essentials", "Premium footwear"];
 const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
+const sizeOptions = (product: Product) => {
+  if (product.category === "Essentials") return ["S", "M", "L", "XL", "XXL"];
+  if (product.category === "Denim") return ["30", "32", "34", "36", "38"];
+  const range = product.sizes.match(/^(\d+)[–-](\d+)$/);
+  return range ? Array.from({ length: Number(range[2]) - Number(range[1]) + 1 }, (_, index) => String(Number(range[1]) + index)) : [];
+};
 
 function ChevronUp() {
   return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m3.5 10 4.5-4 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -166,11 +171,11 @@ export default function Home() {
             <div className="product-art"><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/>{product.price && product.original && <span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% OFF</span>}</div>
             <div className="product-info"><div><p className="product-category">{product.category}</p><h3>{product.name}</h3><p className="sizes">Sizes: {product.sizes}</p></div><div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <del>{money(product.original)}</del>}</> : <strong>Ask for price</strong>}</div></div>
             <p className="product-note">{product.note}</p>
-            <a className="instagram-product-link" href={product.instagramUrl} target="_blank" rel="noreferrer">{product.instagramLinkType === "post" ? "See full post & photos on Instagram" : "Browse Turquoise on Instagram"} ↗</a>
+            {product.instagramPostUrl && <a className="instagram-product-link" href={product.instagramPostUrl} target="_blank" rel="noreferrer">See product post & photos on Instagram ↗</a>}
             {product.price ? <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span aria-hidden="true">＋</span></button> : <a className="add-button" href={`${instagram}direct/inbox/`} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
           </article>)}
         </div>
-        <p className="catalog-note">Each colour and style has its own card. Open its Instagram post to browse the complete photo carousel. Message us to confirm size and availability before ordering.</p>
+        <p className="catalog-note">Each colour and style has its own card. Links open the product post and its photo carousel where available. Message us for more photos or to confirm size and availability.</p>
       </section>
 
       <section className="brand-note" id="about">
@@ -212,7 +217,7 @@ export default function Home() {
         <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title">
           <div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2 id="bag-title">Your bag <span>({cartQuantity})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
           {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map((product) => <div className="bag-line" key={product.id}>
-            <div><b>{product.name}</b><small>{product.note} · Available sizes: {product.sizes}</small><select aria-label={`Choose size for ${product.name}`} value={selectedSizes[product.id] || ""} onChange={(event) => setSelectedSizes({ ...selectedSizes, [product.id]: event.target.value })}><option value="">Choose size</option>{(product.category === "Essentials" ? ["S", "M", "L", "XL", "XXL"] : product.category === "Denim" ? ["30", "32", "34", "36", "38"] : ["40", "41", "42", "43", "44", "45", "46"]).map((size) => <option key={size}>{size}</option>)}</select><strong>{money(product.price || 0)}</strong></div>
+            <div><b>{product.name}</b><small>{product.note} · Available sizes: {product.sizes}</small><select aria-label={`Choose size for ${product.name}`} value={selectedSizes[product.id] || ""} onChange={(event) => setSelectedSizes({ ...selectedSizes, [product.id]: event.target.value })}><option value="">Choose size</option>{sizeOptions(product).map((size) => <option key={size}>{size}</option>)}</select><strong>{money(product.price || 0)}</strong></div>
             <div className="quantity"><button onClick={() => change(product.id, -1)} aria-label={`Remove one ${product.name}`}>−</button><span>{cart[product.id]}</span><button onClick={() => change(product.id, 1)} aria-label={`Add one ${product.name}`}>＋</button></div>
           </div>)}</div>}
           <div className="drawer-total"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><small>Delivery is calculated at checkout. Online card payments receive an extra 5% discount arranged with Turquoise.</small><button className="button-primary full" disabled={!cartItems.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout <span aria-hidden="true">↗</span></button></div>
