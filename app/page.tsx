@@ -16,6 +16,7 @@ const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [cart, setCart] = useState<Record<string, number>>({});
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", payment: "Cash on Delivery" });
@@ -32,7 +33,7 @@ export default function Home() {
   function change(id: string, amount: number) { setCart(old => { const next = { ...old, [id]: (old[id] || 0) + amount }; if (next[id] <= 0) delete next[id]; return next; }); }
   const orderText = [
     "Hello TURQUOISE! I'd like to place an order:",
-    ...cartItems.map(p => `• ${p.name} | Size: please confirm | Qty: ${cart[p.id]} | ${money(p.price * cart[p.id])}`),
+    ...cartItems.map(p => `• ${p.name} | Size: ${selectedSizes[p.id] || "Not selected"} | Qty: ${cart[p.id]} | ${money(p.price * cart[p.id])}`),
     `Subtotal: ${money(subtotal)}`,
     customer.payment === "Online card payment" ? `5% online card discount: -${money(subtotal - cardTotal)}` : "Payment: Cash on Delivery",
     `Customer: ${customer.name}`, `Phone: ${customer.phone}`, `Address: ${customer.address}`,
@@ -93,7 +94,7 @@ export default function Home() {
       <div className="footer-bottom"><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div></footer>
 
       {cartOpen && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setCartOpen(false); }}><aside className="drawer"><div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2>Your bag <span>({cartItems.length})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)}>×</button></div>
-        {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map(p => <div className="bag-line" key={p.id}><div><b>{p.name}</b><small>Sizes: {p.sizes}</small><strong>{money(p.price)}</strong></div><div className="quantity"><button onClick={() => change(p.id,-1)}>−</button><span>{cart[p.id]}</span><button onClick={() => change(p.id,1)}>＋</button></div></div>)}</div>}
+        {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map(p => <div className="bag-line" key={p.id}><div><b>{p.name}</b><small>Available sizes: {p.sizes}</small><select aria-label={"Choose size for " + p.name} value={selectedSizes[p.id] || ""} onChange={e=>setSelectedSizes({...selectedSizes,[p.id]:e.target.value})}><option value="">Choose size</option>{(p.id === "henley" ? ["S","M","L","XL","XXL"] : p.id === "straight-jeans" ? ["30","32","34","36","38"] : ["40","41","42","43","44"]).map(size=><option key={size}>{size}</option>)}</select><strong>{money(p.price)}</strong></div><div className="quantity"><button onClick={() => change(p.id,-1)}>−</button><span>{cart[p.id]}</span><button onClick={() => change(p.id,1)}>＋</button></div></div>)}</div>}
         <div className="drawer-total"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><small>Delivery is calculated at checkout. Online card payments receive an extra 5% discount.</small><button className="primary-button full" disabled={!cartItems.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Continue to checkout ↗</button></div>
       </aside></div>}
 
@@ -101,7 +102,7 @@ export default function Home() {
         <div className="form-grid"><label>Full name<input value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder="Your name"/></label><label>Phone number<input value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="01XXXXXXXXX"/></label><label className="wide">Full delivery address<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})} placeholder="House, road, area, district"/></label><label className="wide">Payment method<select value={customer.payment} onChange={e=>setCustomer({...customer,payment:e.target.value})}><option>Cash on Delivery</option><option>Online card payment</option></select></label></div>
         <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Online card payment" && <div><span>Extra 5% card discount</span><b>−{money(subtotal-cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.address.trim() ? money(delivery) : "Add address"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.address.trim() ? money(total) : "—"}</b></div></div>
         <p className="checkout-disclaimer">This preview prepares your order details; it does not process a payment or submit an order automatically. Turquoise will confirm sizes, stock and delivery before the order is final.</p>
-        <button className="primary-button full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !cartItems.length} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
+        <button className="primary-button full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !cartItems.length || cartItems.some(p => !selectedSizes[p.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
         <a className="social-order" href="https://www.instagram.com/turquoise_official_bd/" target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
       </section></div>}
     </main>
