@@ -236,7 +236,7 @@ export default function Home() {
         </section>
       </div>}
       <header className="site-header">
-        <a className="wordmark" href="#home" aria-label="Turquoise home"><Image className="wordmark-mark" src="/turquoise-logo.jpg" alt="" width={34} height={34} />Turquoise<sup>®</sup></a>
+        <a className="wordmark" href="#home" aria-label="Turquoise home"><Image className="wordmark-mark" src="/turquoise-logo.jpg" alt="" width={34} height={34} /><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={128} height={20} unoptimized /><sup>®</sup></a>
         <nav className="header-nav" aria-label="Primary navigation">
           <a href="#collection">Shop</a><a href="#delivery">Delivery</a><a href="#about">About</a>
         </nav>
@@ -267,7 +267,7 @@ export default function Home() {
         <div className="hero-curves hero-curves-top" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`top-${index}`} style={{ height: `${35 + index * 8}px`, top: `${index * 2}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
         <div className="hero-content">
           <div className="hero-kicker"><span className="turquoise-mark" aria-hidden="true"><i /><i /></span>EVERYDAY STYLE · BANGLADESH</div>
-          <h1>Wear Bold,<br /><span className="serif-italic">Wear TURQUOISE.</span></h1>
+          <h1>Wear Bold,<br /><span className="serif-italic hero-brand-line">Wear <span className="brand-wordmark" role="img" aria-label="TURQUOISE" />.</span></h1>
           <p className="hero-trust">Everyday pieces, thoughtfully chosen.</p>
           <p className="hero-subtitle">Thoughtful footwear, denim and essentials, picked for the way you live.</p>
           <div className="hero-ctas">
@@ -360,7 +360,7 @@ export default function Home() {
       </section>
 
       <footer className="site-footer" id="contact">
-        <div className="footer-main"><div><a className="wordmark footer-wordmark" href="#home">Turquoise<sup>®</sup></a><p>Wear Bold, Wear TURQUOISE.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
+        <div className="footer-main"><div><a className="wordmark footer-wordmark" href="#home"><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={150} height={24} unoptimized /><sup>®</sup></a><p>Wear Bold, Wear <span className="brand-wordmark footer-brand-wordmark" role="img" aria-label="TURQUOISE" />.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
         <div className="footer-bottom"><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
       </footer>
 
