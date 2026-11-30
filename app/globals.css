@@ -482,6 +482,20 @@ main { position: relative; }
 .delivery-cards .payment-card > strong { font-size: 19px; line-height: 1.2; letter-spacing: -.035em; }
 .faq-list { border-color: var(--border-soft); }
 
+/* Quiet, staggered reveals from the collection through the end of the page. */
+.trust-section [data-reveal], .collection [data-reveal], .brand-note [data-reveal], .delivery-section [data-reveal], .exchange-section [data-reveal], .faq-section [data-reveal], .site-footer [data-reveal] { opacity: 0; transform: translate3d(0, 24px, 0) scale(.99); transition: opacity .72s var(--ease), transform .82s var(--ease); will-change: opacity, transform; }
+.trust-section [data-reveal].is-visible, .collection [data-reveal].is-visible, .brand-note [data-reveal].is-visible, .delivery-section [data-reveal].is-visible, .exchange-section [data-reveal].is-visible, .faq-section [data-reveal].is-visible, .site-footer [data-reveal].is-visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+.product-grid .product-card:nth-child(3n + 2) { transition-delay: 90ms; }
+.product-grid .product-card:nth-child(3n) { transition-delay: 170ms; }
+.delivery-cards article:nth-child(2) { transition-delay: 90ms; }
+.delivery-cards article:nth-child(3) { transition-delay: 180ms; }
+.faq-list details:nth-child(2) { transition-delay: 70ms; }
+.faq-list details:nth-child(3) { transition-delay: 140ms; }
+.faq-list details:nth-child(4) { transition-delay: 210ms; }
+@media (prefers-reduced-motion: reduce) {
+  .trust-section [data-reveal], .collection [data-reveal], .brand-note [data-reveal], .delivery-section [data-reveal], .exchange-section [data-reveal], .faq-section [data-reveal], .site-footer [data-reveal] { opacity: 1; transform: none; transition: none; will-change: auto; }
+}
+
 @media (max-width: 810px) {
   .site-header { top: 12px; width: calc(100% - 32px); height: 56px; padding: 0 7px 0 18px; }
   .header-nav { display: none; }

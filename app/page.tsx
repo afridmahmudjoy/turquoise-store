@@ -130,13 +130,21 @@ function BowlAtmosphere() {
   }, []);
 
   useEffect(() => {
-    const revealTargets = document.querySelectorAll<HTMLElement>("[data-reveal]");
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (entry.isIntersecting) entry.target.classList.add("is-visible");
-      else entry.target.classList.remove("is-visible");
-    }), { threshold: 0.18 });
-    revealTargets.forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    }), { threshold: 0.12, rootMargin: "0px 0px -45px 0px" });
+    const observeReveals = (root: ParentNode) => root.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)").forEach((target) => observer.observe(target));
+    observeReveals(document);
+    const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node instanceof HTMLElement) {
+        if (node.matches("[data-reveal]") && !node.classList.contains("is-visible")) observer.observe(node);
+        observeReveals(node);
+      }
+    })));
+    mutations.observe(document.querySelector("#collection .product-grid") ?? document.body, { childList: true });
+    return () => { observer.disconnect(); mutations.disconnect(); };
   }, []);
 
   return <div ref={glowRef} className="bowl-glow" aria-hidden="true" />;
@@ -310,15 +318,15 @@ export default function Home() {
       </section>
 
       <section className="trust-section" aria-label="Turquoise shopping details">
-        <p className="trust-label">A little more ease, with every order.</p>
-        <div className="trust-marquee"><div className="trust-track">{Array.from({ length: 4 }, (_, row) => <div className="trust-group" key={row} aria-hidden={row > 0}>{["50% OFF SELECTED STYLES", "CASH ON DELIVERY", "7-DAY EXCHANGE", "DELIVERY ACROSS BANGLADESH"].map((item) => <span className="trust-wordmark" key={`${row}-${item}`}>{item}<i>·</i></span>)}</div>)}</div></div>
+        <p className="trust-label" data-reveal>A little more ease, with every order.</p>
+        <div className="trust-marquee" data-reveal><div className="trust-track">{Array.from({ length: 4 }, (_, row) => <div className="trust-group" key={row} aria-hidden={row > 0}>{["50% OFF SELECTED STYLES", "CASH ON DELIVERY", "7-DAY EXCHANGE", "DELIVERY ACROSS BANGLADESH"].map((item) => <span className="trust-wordmark" key={`${row}-${item}`}>{item}<i>·</i></span>)}</div>)}</div></div>
       </section>
 
       <section className="collection section" id="collection">
-        <div className="section-heading"><div><p className="eyebrow">CURATED FOR YOUR EVERYDAY</p><h2>Find your <span className="serif-italic">fit.</span></h2></div><p>Explore the styles currently available at Turquoise.</p></div>
-        <div className="filters" aria-label="Filter products">{categories.map((category) => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
+        <div className="section-heading" data-reveal><div><p className="eyebrow">CURATED FOR YOUR EVERYDAY</p><h2>Find your <span className="serif-italic">fit.</span></h2></div><p>Explore the styles currently available at Turquoise.</p></div>
+        <div className="filters" aria-label="Filter products" data-reveal>{categories.map((category) => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
         <div className="product-grid">
-          {visibleProducts.map((product) => <article className="product-card" key={product.id}>
+          {visibleProducts.map((product) => <article className="product-card" data-reveal key={product.id}>
             <div className="product-art"><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/>{product.price && product.original && <span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% OFF</span>}</div>
             <div className="product-info"><div><p className="product-category">{product.category}</p><h3>{product.name}</h3><p className="sizes">Sizes: {product.sizes}</p></div><div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <del>{money(product.original)}</del>}</> : <strong>Ask for price</strong>}</div></div>
             <p className="product-note">{product.note}</p>
@@ -326,42 +334,42 @@ export default function Home() {
             {product.price ? <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span aria-hidden="true">＋</span></button> : <a className="add-button" href={`${instagram}direct/inbox/`} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
           </article>)}
         </div>
-        <p className="catalog-note">Each colour and style has its own card. Links open the product post and its photo carousel where available. Message us for more photos or to confirm size and availability.</p>
+        <p className="catalog-note" data-reveal>Each colour and style has its own card. Links open the product post and its photo carousel where available. Message us for more photos or to confirm size and availability.</p>
       </section>
 
       <section className="brand-note" id="about">
-        <p className="eyebrow">STYLE, MADE YOURS</p>
-        <h2>The pieces you reach for,<br /><span className="serif-italic">again and again.</span></h2>
-        <a href={instagram} target="_blank" rel="noreferrer" className="text-link">Follow the Turquoise edit <span aria-hidden="true">↗</span></a>
+        <p className="eyebrow" data-reveal>STYLE, MADE YOURS</p>
+        <h2 data-reveal>The pieces you reach for,<br /><span className="serif-italic">again and again.</span></h2>
+        <a data-reveal href={instagram} target="_blank" rel="noreferrer" className="text-link">Follow the Turquoise edit <span aria-hidden="true">↗</span></a>
       </section>
 
       <section className="delivery-section section" id="delivery">
-        <div className="section-heading delivery-heading"><div><p className="eyebrow">FROM US TO YOU</p><h2>Delivered<br /><span className="serif-italic">to your door.</span></h2></div><p>Choose your area at checkout to see the delivery estimate.</p></div>
+        <div className="section-heading delivery-heading" data-reveal><div><p className="eyebrow">FROM US TO YOU</p><h2>Delivered<br /><span className="serif-italic">to your door.</span></h2></div><p>Choose your area at checkout to see the delivery estimate.</p></div>
         <div className="delivery-cards">
-          <article><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></article>
-          <article><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></article>
-          <article className="payment-card"><span>03 / PAYMENT OPTIONS</span><strong>Choose your way to pay</strong><div className="payment-methods" aria-label="Accepted payment methods"><span>Cash on Delivery</span><span>bKash</span><span>Nagad</span><span>Visa card</span></div><p>Pay at the door or arrange mobile banking and card payments with Turquoise.</p></article>
+          <article data-reveal><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></article>
+          <article data-reveal><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></article>
+          <article className="payment-card" data-reveal><span>03 / PAYMENT OPTIONS</span><strong>Choose your way to pay</strong><div className="payment-methods" aria-label="Accepted payment methods"><span>Cash on Delivery</span><span>bKash</span><span>Nagad</span><span>Visa card</span></div><p>Pay at the door or arrange mobile banking and card payments with Turquoise.</p></article>
         </div>
       </section>
 
       <section className="exchange-section" id="exchange">
-        <div><p className="eyebrow">A BETTER FIT, WITHOUT THE FUSS</p><h2>7-day<br /><span className="serif-italic">exchange.</span></h2></div>
-        <div className="exchange-detail"><span className="exchange-number">07</span><p>Request an exchange within 7 days of receiving your order. Turquoise covers both delivery charges for an exchange.</p><a href="#faq" className="text-link">Read the details <span aria-hidden="true">↗</span></a></div>
+        <div data-reveal><p className="eyebrow">A BETTER FIT, WITHOUT THE FUSS</p><h2>7-day<br /><span className="serif-italic">exchange.</span></h2></div>
+        <div className="exchange-detail" data-reveal><span className="exchange-number">07</span><p>Request an exchange within 7 days of receiving your order. Turquoise covers both delivery charges for an exchange.</p><a href="#faq" className="text-link">Read the details <span aria-hidden="true">↗</span></a></div>
       </section>
 
       <section className="faq-section section" id="faq">
-        <div className="section-heading"><div><p className="eyebrow">GOOD TO KNOW</p><h2>A few <span className="serif-italic">answers.</span></h2></div><p>Need a hand? Message us on Instagram.</p></div>
+        <div className="section-heading" data-reveal><div><p className="eyebrow">GOOD TO KNOW</p><h2>A few <span className="serif-italic">answers.</span></h2></div><p>Need a hand? Message us on Instagram.</p></div>
         <div className="faq-list">
-          <details><summary>How do I place an order?<span>＋</span></summary><p>Add your styles to the bag, choose sizes and delivery area, then copy your order details. Send them to Turquoise on Instagram so the team can confirm availability and your final total.</p></details>
-          <details><summary>How much is delivery?<span>＋</span></summary><p>Delivery is ৳70 inside Dhaka and ৳100 outside Dhaka. Pay by Cash on Delivery, bKash, Nagad, or Visa card.</p></details>
-          <details><summary>How do bKash, Nagad, and Visa payments work?<span>＋</span></summary><p>Choose your preferred payment method at checkout. Turquoise will confirm payment details in Instagram chat; this website does not process payments. Visa card payments receive an extra 5% discount.</p></details>
-          <details><summary>What is the exchange policy?<span>＋</span></summary><p>You can request an exchange within 7 days of receiving your product. Turquoise pays both delivery charges for the exchange. Ask us about product-condition requirements before ordering.</p></details>
+          <details data-reveal><summary>How do I place an order?<span>＋</span></summary><p>Add your styles to the bag, choose sizes and delivery area, then copy your order details. Send them to Turquoise on Instagram so the team can confirm availability and your final total.</p></details>
+          <details data-reveal><summary>How much is delivery?<span>＋</span></summary><p>Delivery is ৳70 inside Dhaka and ৳100 outside Dhaka. Pay by Cash on Delivery, bKash, Nagad, or Visa card.</p></details>
+          <details data-reveal><summary>How do bKash, Nagad, and Visa payments work?<span>＋</span></summary><p>Choose your preferred payment method at checkout. Turquoise will confirm payment details in Instagram chat; this website does not process payments. Visa card payments receive an extra 5% discount.</p></details>
+          <details data-reveal><summary>What is the exchange policy?<span>＋</span></summary><p>You can request an exchange within 7 days of receiving your product. Turquoise pays both delivery charges for the exchange. Ask us about product-condition requirements before ordering.</p></details>
         </div>
       </section>
 
       <footer className="site-footer" id="contact">
-        <div className="footer-main"><div><a className="wordmark footer-wordmark" href="#home"><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={150} height={24} unoptimized /><sup>®</sup></a><p>Wear Bold, Wear <span className="brand-wordmark footer-brand-wordmark" role="img" aria-label="TURQUOISE" />.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
+        <div className="footer-main" data-reveal><div><a className="wordmark footer-wordmark" href="#home"><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={150} height={24} unoptimized /><sup>®</sup></a><p>Wear Bold, Wear <span className="brand-wordmark footer-brand-wordmark" role="img" aria-label="TURQUOISE" />.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
+        <div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
       </footer>
 
       {cartOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
