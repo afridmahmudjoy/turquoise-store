@@ -95,7 +95,10 @@ function BowlAtmosphere() {
       glow.style.setProperty("--bowl-height", `${mix(0, height, intro)}vh`);
       glow.style.setProperty("--bowl-opacity", String(1 - smooth((q - 3.05) / 0.55)));
 
-      const statementProgress = reducedMotion ? 1 : clamp((q - 0.56) / 2.03);
+      const statementSection = document.querySelector<HTMLElement>(".bowl-statement");
+      const statementBounds = statementSection?.getBoundingClientRect();
+      const statementRange = Math.max((statementBounds?.height ?? viewportHeight) - viewportHeight, 1);
+      const statementProgress = reducedMotion ? 1 : clamp(-(statementBounds?.top ?? 0) / statementRange);
       statementLetters.forEach((letter, index) => {
         const reveal = clamp((statementProgress * 1.16 - index / Math.max(statementLetters.length, 1)) / 0.16);
         let color = [255, 255, 255];
@@ -132,20 +135,19 @@ function BowlAtmosphere() {
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    }), { threshold: 0.12, rootMargin: "0px 0px -45px 0px" });
-    const observeReveals = (root: ParentNode) => root.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-visible)").forEach((target) => observer.observe(target));
+      entry.target.classList.toggle("is-visible", entry.isIntersecting);
+    }), { threshold: 0.08, rootMargin: "-4% 0px -8% 0px" });
+    document.documentElement.classList.add("reveal-ready");
+    const observeReveals = (root: ParentNode) => root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((target) => observer.observe(target));
     observeReveals(document);
     const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
       if (node instanceof HTMLElement) {
-        if (node.matches("[data-reveal]") && !node.classList.contains("is-visible")) observer.observe(node);
+        if (node.matches("[data-reveal]")) observer.observe(node);
         observeReveals(node);
       }
     })));
     mutations.observe(document.querySelector("#collection .product-grid") ?? document.body, { childList: true });
-    return () => { observer.disconnect(); mutations.disconnect(); };
+    return () => { observer.disconnect(); mutations.disconnect(); document.documentElement.classList.remove("reveal-ready"); };
   }, []);
 
   return <div ref={glowRef} className="bowl-glow" aria-hidden="true" />;
