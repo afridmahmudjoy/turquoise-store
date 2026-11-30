@@ -19,8 +19,8 @@ The user has confirmed that all products listed on Instagram are currently in st
 - Delivery inside Dhaka: ৳70.
 - Delivery outside Dhaka: ৳100.
 - Cash on Delivery is available.
-- Online card payment receives an additional 5% discount on the already-discounted product price.
-- Do not claim a card-payment gateway is integrated on the website until merchant setup and testing are complete.
+- Online card payment receives an additional 5% discount on the already-discounted product price; the customer must arrange payment with Turquoise in Instagram chat.
+- The website does not process payments or submit/store orders. Do not claim that a card-payment gateway or automated order system is integrated.
 
 ## Exchange
 

@@ -1,11 +1,12 @@
 # Turquoise Store
 
-A premium, mobile-first storefront preview for Turquoise Bangladesh.
+A premium, mobile-first storefront for Turquoise Bangladesh.
 
 ## Current preview
 
 The `preview` branch contains a responsive Next.js storefront prototype with:
-- Current category-level product pricing and sizes supplied by the store owner
+- Current category-level product pricing and size ranges supplied by the store owner
+- Product photography sourced from Turquoise's connected Instagram account
 - Category filters and an interactive shopping bag
 - Checkout-detail form with estimated delivery and the additional 5% online-card discount
 - Order-detail copy flow for the customer to send to Turquoise on Instagram
@@ -14,9 +15,9 @@ The `preview` branch contains a responsive Next.js storefront prototype with:
 
 ## Important limitations
 
-This is a **frontend preview**, not a live commerce system. It does not yet process payments, create or store orders, reserve inventory, send messages automatically, connect a courier, or sync the Instagram catalogue. The order form only prepares and copies order details; a customer must contact Turquoise to confirm the order.
+This is a **front-end storefront**, not a live commerce system. It does not yet process payments, create or store orders, reserve inventory, send messages automatically, connect a courier, or sync the Instagram catalogue. The order form prepares and copies an order request; the customer must contact Turquoise to confirm it. Online card payment and its additional 5% discount must be arranged with Turquoise in chat.
 
-Product-specific photos, exact individual product listings, colour/variant choices and actual size selection still need to be added from the Instagram catalogue. The store's WhatsApp/phone contact and payment merchant details have not been supplied, so no fake contact or payment integration is included.
+The storefront summarizes products by category. Customers should use the linked Instagram profile to browse current individual listings and colours, then confirm the exact variant and size with Turquoise. The store's WhatsApp/phone contact and payment merchant details have not been supplied, so no fake contact or payment integration is included.
 
 ## Stack
 
@@ -32,4 +33,4 @@ npm install
 npm run dev
 ```
 
-Review the `preview` branch before merging or deploying to production.
+The `preview` branch is connected to the current Vercel deployment. Confirm that the Vercel production branch and domain point to this branch before treating changes as published.
