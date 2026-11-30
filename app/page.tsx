@@ -150,8 +150,25 @@ export default function Home() {
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(true);
+  const offerCloseRef = useRef<HTMLButtonElement>(null);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", deliveryZone: "", payment: "Cash on Delivery" });
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!offerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    offerCloseRef.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOfferOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [offerOpen]);
 
   const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter((product) => product.category === activeCategory), [activeCategory]);
   const cartItems = products.filter((product) => cart[product.id]);
@@ -202,6 +219,23 @@ export default function Home() {
   return (
     <main>
       <BowlAtmosphere />
+      {offerOpen && <div className="offer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setOfferOpen(false); }} onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const focusable = event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])");
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }}>
+        <section className="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-title" aria-describedby="offer-description">
+          <button ref={offerCloseRef} className="offer-close" onClick={() => setOfferOpen(false)} aria-label="Close offer">×</button>
+          <p className="offer-kicker"><span aria-hidden="true">✳</span> A LITTLE TURQUOISE EXTRA</p>
+          <h2 id="offer-title">Flat <span>50% OFF</span></h2>
+          <p id="offer-description">On selected styles.<br />Find your next favourite at half the price.</p>
+          <button className="offer-enter" onClick={() => setOfferOpen(false)}>Enter TURQUOISE <span aria-hidden="true">↗</span></button>
+          <small>Offer applies to selected styles marked on the collection.</small>
+        </section>
+      </div>}
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Turquoise home">Turquoise<sup>®</sup></a>
         <nav className="header-nav" aria-label="Primary navigation">
@@ -240,7 +274,7 @@ export default function Home() {
           <div className="hero-ctas">
             <a className="button-primary hero-button" href="#collection">Shop the edit <span aria-hidden="true">↗</span></a>
             <a className="social-cta" href={instagram} target="_blank" rel="noreferrer">
-              <span className="instagram-mark" aria-hidden="true">◎</span>
+              <span className="instagram-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.25" y="3.25" width="17.5" height="17.5" rx="5.2" stroke="currentColor" strokeWidth="1.7" /><circle cx="12" cy="12" r="4.1" stroke="currentColor" strokeWidth="1.7" /><circle cx="17.7" cy="6.5" r="1.1" fill="currentColor" /></svg></span>
               <span className="social-copy"><strong>See us on Instagram</strong><small>Browse colours & details</small></span>
               <span className="status-dot" aria-hidden="true" />
             </a>
