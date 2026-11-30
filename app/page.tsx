@@ -39,7 +39,7 @@ const products: Product[] = [
 
 const categories = ["All", "Footwear", "Denim", "Essentials", "Premium footwear"];
 const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
-const instagram = "https://www.instagram.com/turquoise_official_bd/";
+const instagram = "https://www.instagram.com/turquoise.official.bd/";
 
 function ChevronUp() {
   return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m3.5 10 4.5-4 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -166,7 +166,7 @@ export default function Home() {
             {product.price ? <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span aria-hidden="true">＋</span></button> : <a className="add-button" href={`${instagram}direct/inbox/`} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
           </article>)}
         </div>
-        <p className="catalog-note">Photos are from Turquoise’s Instagram. Message us to confirm the exact colour, size and availability before ordering.</p>
+        <p className="catalog-note">Product styles and colour options are based on Turquoise’s Instagram posts. Photos are representative previews; message us for the exact colour, size, price and availability before ordering.</p>
       </section>
 
       <section className="brand-note" id="about">
