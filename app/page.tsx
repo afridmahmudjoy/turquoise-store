@@ -19,14 +19,14 @@ export default function Home() {
   const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [customer, setCustomer] = useState({ name: "", phone: "", address: "", payment: "Cash on Delivery" });
+  const [customer, setCustomer] = useState({ name: "", phone: "", address: "", deliveryZone: "", payment: "Cash on Delivery" });
   const [copied, setCopied] = useState(false);
 
   const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter(p => p.category === activeCategory), [activeCategory]);
   const cartItems = products.filter(p => cart[p.id]);
   const subtotal = cartItems.reduce((sum, p) => sum + p.price * cart[p.id], 0);
   const cardTotal = Math.round(subtotal * 0.95 * 100) / 100;
-  const delivery = customer.address.toLowerCase().includes("dhaka") ? 70 : 100;
+  const delivery = customer.deliveryZone === "Inside Dhaka" ? 70 : 100;
   const total = (customer.payment === "Online card payment" ? cardTotal : subtotal) + (customer.address.trim() ? delivery : 0);
 
   function add(id: string) { setCart(old => ({ ...old, [id]: (old[id] || 0) + 1 })); }
@@ -99,10 +99,10 @@ export default function Home() {
       </aside></div>}
 
       {checkoutOpen && <div className="overlay" onMouseDown={e => { if (e.target === e.currentTarget) setCheckoutOpen(false); }}><section className="checkout-modal"><div className="drawer-head"><div><p className="eyebrow">ALMOST YOURS</p><h2>Order details</h2></div><button className="close-button" onClick={() => setCheckoutOpen(false)}>×</button></div>
-        <div className="form-grid"><label>Full name<input value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder="Your name"/></label><label>Phone number<input value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="01XXXXXXXXX"/></label><label className="wide">Full delivery address<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})} placeholder="House, road, area, district"/></label><label className="wide">Payment method<select value={customer.payment} onChange={e=>setCustomer({...customer,payment:e.target.value})}><option>Cash on Delivery</option><option>Online card payment</option></select></label></div>
-        <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Online card payment" && <div><span>Extra 5% card discount</span><b>−{money(subtotal-cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.address.trim() ? money(delivery) : "Add address"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.address.trim() ? money(total) : "—"}</b></div></div>
+        <div className="form-grid"><label>Full name<input value={customer.name} onChange={e=>setCustomer({...customer,name:e.target.value})} placeholder="Your name"/></label><label>Phone number<input value={customer.phone} onChange={e=>setCustomer({...customer,phone:e.target.value})} placeholder="01XXXXXXXXX"/></label><label className="wide">Full delivery address<input value={customer.address} onChange={e=>setCustomer({...customer,address:e.target.value})} placeholder="House, road, area, district"/></label><label className="wide">Delivery area<select value={customer.deliveryZone} onChange={e=>setCustomer({...customer,deliveryZone:e.target.value})}><option value="">Choose delivery area</option><option>Inside Dhaka</option><option>Outside Dhaka</option></select></label><label className="wide">Payment method<select value={customer.payment} onChange={e=>setCustomer({...customer,payment:e.target.value})}><option>Cash on Delivery</option><option>Online card payment</option></select></label></div>
+        <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Online card payment" && <div><span>Extra 5% card discount</span><b>−{money(subtotal-cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
         <p className="checkout-disclaimer">This preview prepares your order details; it does not process a payment or submit an order automatically. Turquoise will confirm sizes, stock and delivery before the order is final.</p>
-        <button className="primary-button full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !cartItems.length || cartItems.some(p => !selectedSizes[p.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
+        <button className="primary-button full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !customer.deliveryZone || !cartItems.length || cartItems.some(p => !selectedSizes[p.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
         <a className="social-order" href="https://www.instagram.com/turquoise_official_bd/" target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
       </section></div>}
     </main>
