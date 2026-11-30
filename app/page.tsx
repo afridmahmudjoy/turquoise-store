@@ -52,7 +52,6 @@ const sizeOptions = (product: Product) => {
 function ChevronUp() {
   return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m3.5 10 4.5-4 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
-
 function BowlAtmosphere() {
   const glowRef = useRef<HTMLDivElement>(null);
 
@@ -237,7 +236,7 @@ export default function Home() {
         </section>
       </div>}
       <header className="site-header">
-        <a className="wordmark" href="#home" aria-label="Turquoise home">Turquoise<sup>®</sup></a>
+        <a className="wordmark" href="#home" aria-label="Turquoise home"><Image className="wordmark-mark" src="/turquoise-logo.jpg" alt="" width={34} height={34} />Turquoise<sup>®</sup></a>
         <nav className="header-nav" aria-label="Primary navigation">
           <a href="#collection">Shop</a><a href="#delivery">Delivery</a><a href="#about">About</a>
         </nav>
@@ -307,7 +306,7 @@ export default function Home() {
           <div className="feature-detail"><strong>For the everyday</strong><p>From a reliable pair of shoes to pieces you reach for again and again, find your next favourite in the Turquoise edit.</p></div>
           <a className="button-primary" href="#collection">Find your fit <span aria-hidden="true">↗</span></a>
         </div>
-        <div className="feature-image feature-logo" data-reveal><Image src="/turquoise-logo.jpg" alt="Turquoise Bangladesh brand logo" fill sizes="(max-width: 810px) 100vw, 42vw" unoptimized priority={false} /></div>
+        <div className="feature-image feature-logo" data-reveal><div className="feature-logo-badge"><Image src="/turquoise-logo.jpg" alt="Turquoise Bangladesh brand logo" fill sizes="(max-width: 810px) 100vw, 42vw" unoptimized priority={false} /></div></div>
       </section>
 
       <section className="trust-section" aria-label="Turquoise shopping details">
