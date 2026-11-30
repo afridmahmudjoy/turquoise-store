@@ -162,6 +162,7 @@ export default function Home() {
   const offerCloseRef = useRef<HTMLButtonElement>(null);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", deliveryZone: "", payment: "Cash on Delivery" });
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   useEffect(() => {
     const dismissed = window.sessionStorage.getItem("turquoise-offer-dismissed");
@@ -195,6 +196,14 @@ export default function Home() {
   const cardTotal = Math.round(subtotal * 0.95);
   const delivery = customer.deliveryZone === "Inside Dhaka" ? 70 : 100;
   const total = (customer.payment === "Visa card" ? cardTotal : subtotal) + (customer.deliveryZone ? delivery : 0);
+  const orderRequirements: string[] = [];
+  if (!cartItems.length) orderRequirements.push("add an item to your bag");
+  if (!customer.name.trim()) orderRequirements.push("enter your name");
+  if (!customer.phone.trim()) orderRequirements.push("enter your phone number");
+  if (!customer.address.trim()) orderRequirements.push("enter your delivery address");
+  if (!customer.deliveryZone) orderRequirements.push("choose your delivery area");
+  if (cartItems.length && cartItems.some((product) => !selectedSizes[product.id])) orderRequirements.push("choose a size for every item");
+  const canCopyOrder = orderRequirements.length === 0;
 
   function add(id: string) {
     setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
@@ -222,12 +231,30 @@ export default function Home() {
   ].join("\n");
 
   async function copyOrder() {
+    let success = false;
     try {
-      await navigator.clipboard.writeText(orderText);
-      setCopied(true);
-    } catch {
-      setCopied(false);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(orderText);
+        success = true;
+      }
+    } catch { /* Try the browser's selection-based copy fallback below. */ }
+
+    if (!success) {
+      const helper = document.createElement("textarea");
+      helper.value = orderText;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      helper.style.pointerEvents = "none";
+      document.body.appendChild(helper);
+      helper.select();
+      helper.setSelectionRange(0, helper.value.length);
+      try { success = document.execCommand("copy"); } catch { success = false; }
+      helper.remove();
     }
+
+    setCopied(success);
+    setCopyFailed(!success);
   }
 
   function closeMenu() {
@@ -408,7 +435,9 @@ export default function Home() {
           <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Visa card" && <div><span>Extra 5% Visa discount</span><b>−{money(subtotal - cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
           <div className="order-steps" aria-label="What happens next"><strong>What happens next</strong><ol><li>Copy these order details.</li><li>Send them to Turquoise on Instagram.</li><li>Wait for size, stock, delivery, and total confirmation before paying.</li></ol></div>
           <p className="checkout-disclaimer">This page prepares your order request; it does not submit an order or take payment. The team will confirm your details in Instagram.</p>
-          <button className="button-primary full" disabled={!customer.name.trim() || !customer.phone.trim() || !customer.address.trim() || !customer.deliveryZone || !cartItems.length || cartItems.some((product) => !selectedSizes[product.id])} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
+          <button className="button-primary full" disabled={!canCopyOrder} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
+          <p className={`copy-status${copyFailed ? " is-error" : ""}`} role={copyFailed ? "alert" : "status"} aria-live="polite">{copyFailed ? "Your browser blocked copying. Select the order details below, then copy them." : copied ? "Copied. Send the details to Turquoise on Instagram." : canCopyOrder ? "Your order details are ready to copy." : `To enable copying, ${orderRequirements.join(", ")}.`}</p>
+          {copyFailed && <label className="manual-copy">Order details for manual copying<textarea value={orderText} readOnly onFocus={(event) => event.currentTarget.select()} /></label>}
           <a className="social-order" href={instagram} target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
         </section>
       </div>}

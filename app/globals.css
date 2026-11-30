@@ -184,6 +184,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .order-steps strong { font-size: 12px; }
 .order-steps ol { display: grid; gap: 6px; margin: 9px 0 0; padding-left: 18px; color: var(--ink-soft); line-height: 1.5; }
 .checkout-disclaimer { margin: 18px 0; color: var(--muted); font-size: 9px; line-height: 1.7; }
+.copy-status { margin: 9px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; text-align: center; }
+.copy-status.is-error { color: #a12d2d; }
+.manual-copy { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; color: var(--ink-soft); font-size: 10px; }
+.manual-copy textarea { min-height: 120px; width: 100%; padding: 10px; border: 1px solid var(--border-soft); border-radius: 8px; color: var(--ink); font-size: 10px; line-height: 1.5; resize: vertical; }
 .social-order { display: block; margin-top: 15px; text-align: center; color: var(--text); font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
 
 @keyframes marquee-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
