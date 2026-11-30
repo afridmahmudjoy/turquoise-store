@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Product = {
   id: string;
@@ -51,6 +51,123 @@ const sizeOptions = (product: Product) => {
 
 function ChevronUp() {
   return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m3.5 10 4.5-4 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+function BowlAtmosphere() {
+  useEffect(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#bowl-glow");
+    const context = canvas?.getContext("2d", { alpha: false });
+    if (!canvas || !context) return;
+
+    const width = 96;
+    const height = 60;
+    canvas.width = width;
+    canvas.height = height;
+    const stops = [
+      [0, 0.3, 0.34, 0.22], [0.03, 0.45, 0.38, 0.26], [0.08, 0.65, 0.38, 0.22],
+      [0.18, 0.8, 0.38, 0.22], [0.4, 0.95, 0.38, 0.19], [0.66, 1.05, 0.46, 0.16],
+      [0.87, 1.05, 0.66, 0.13], [1.15, 1.1, 0.9, 0.1], [1.43, 1.3, 1.6, 0.1], [1.8, 2.4, 3, 0.1],
+    ];
+    const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+    const smooth = (value: number) => { const t = clamp(value); return t * t * (3 - 2 * t); };
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+    const white = [255, 255, 255];
+    const rim = [210, 218, 255];
+    const cyan = [143, 213, 241];
+    let frame = 0;
+    let lastPaint = 0;
+    let tip = -0.3;
+    let half = 0.3;
+    let softness = 0.1;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const paint = (time: number) => {
+      const viewportHeight = window.innerHeight || 1;
+      const q = window.scrollY / viewportHeight;
+      const intro = reducedMotion ? 1 : smooth((time - 120) / 1000);
+      let targetTip = stops[0][1];
+      let targetHalf = stops[0][2];
+      let targetSoft = stops[0][3];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const left = stops[i];
+        const right = stops[i + 1];
+        if (q >= left[0] && q <= right[0]) {
+          const progress = (q - left[0]) / (right[0] - left[0]);
+          targetTip = mix(left[1], right[1], progress);
+          targetHalf = mix(left[2], right[2], progress);
+          targetSoft = mix(left[3], right[3], progress);
+          break;
+        }
+        if (q > stops[stops.length - 1][0]) {
+          targetTip = stops[stops.length - 1][1];
+          targetHalf = stops[stops.length - 1][2];
+          targetSoft = stops[stops.length - 1][3];
+        }
+      }
+      const drift = reducedMotion ? 0 : time;
+      const desiredTip = mix(-0.3, targetTip + Math.sin(drift * 0.00033 + 1.3) * 0.02, intro);
+      const desiredHalf = mix(0.3, targetHalf + Math.sin(drift * 0.0005) * 0.015, intro);
+      tip += (desiredTip - tip) * (intro < 1 ? 0.045 : 0.12);
+      half += (desiredHalf - half) * (intro < 1 ? 0.045 : 0.12);
+      softness += (targetSoft - softness) * 0.12;
+      const aspect = window.innerWidth / viewportHeight;
+      const fadeOut = 1 - smooth((q - 3.05) / 0.55);
+      const pixels = context.createImageData(width, height);
+
+      for (let y = 0; y < height; y++) {
+        const py = y / (height - 1);
+        const boundary = py < tip ? half * aspect * Math.pow(Math.max(0, 1 - py / Math.max(tip, 0.001)), 0.72) : 0;
+        for (let x = 0; x < width; x++) {
+          const px = Math.abs((x / (width - 1) - 0.5) * aspect);
+          const distance = boundary - px;
+          const inside = py < tip && distance > -softness;
+          let fill = inside ? smooth(0.5 + distance / Math.max(softness * 2, 0.001)) * fadeOut : 0;
+          fill = clamp(fill);
+          const blend = fill < 0.38 ? smooth(fill / 0.38) : 0;
+          const secondBlend = fill < 0.38 ? 0 : smooth((fill - 0.38) / 0.62);
+          const color = fill < 0.38 ? white.map((channel, index) => mix(channel, rim[index], blend)) : rim.map((channel, index) => mix(channel, cyan[index], secondBlend));
+          const offset = (y * width + x) * 4;
+          pixels.data[offset] = color[0];
+          pixels.data[offset + 1] = color[1];
+          pixels.data[offset + 2] = color[2];
+          pixels.data[offset + 3] = 255;
+        }
+      }
+      context.putImageData(pixels, 0, 0);
+    };
+
+    const onScroll = () => {
+      if (reducedMotion) paint(performance.now());
+    };
+    const animate = (time: number) => {
+      if (time - lastPaint > 28) {
+        lastPaint = time;
+        paint(time);
+      }
+      frame = requestAnimationFrame(animate);
+    };
+    if (reducedMotion) paint(performance.now());
+    else frame = requestAnimationFrame(animate);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const revealTargets = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (entry.isIntersecting) entry.target.classList.add("is-visible");
+      else entry.target.classList.remove("is-visible");
+    }), { threshold: 0.18 });
+    revealTargets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
+  return <canvas id="bowl-glow" className="bowl-glow" aria-hidden="true" />;
 }
 
 export default function Home() {
@@ -111,8 +228,12 @@ export default function Home() {
 
   return (
     <main>
+      <BowlAtmosphere />
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Turquoise home">Turquoise<sup>®</sup></a>
+        <nav className="header-nav" aria-label="Primary navigation">
+          <a href="#collection">Shop</a><a href="#delivery">Delivery</a><a href="#about">About</a>
+        </nav>
         <div className="header-actions">
           <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Open shopping bag, ${cartQuantity} items`}>
             Bag <span>{cartQuantity}</span>
@@ -140,13 +261,12 @@ export default function Home() {
         <div className="hero-curves hero-curves-top" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`top-${index}`} style={{ height: `${35 + index * 8}px`, top: `${index * 2}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
         <div className="hero-content">
           <p className="eyebrow">THE TURQUOISE EDIT · BANGLADESH</p>
-          <div className="service-ticker" aria-label="Footwear, denim, essentials, nationwide delivery, easy exchange">
-            <div className="ticker-track">{Array.from({ length: 4 }, (_, row) => <div className="ticker-group" key={row} aria-hidden={row > 0}>{["Footwear", "Denim", "Everyday essentials", "Nationwide delivery", "Easy exchange"].map((item) => <span className="ticker-item" key={`${row}-${item}`}>{item}</span>)}</div>)}</div>
-          </div>
+          <div className="hero-kicker"><span className="turquoise-mark" aria-hidden="true"><i /><i /></span>EVERYDAY STYLE · BANGLADESH</div>
           <h1>Good style,<br /><span className="serif-italic">your way.</span></h1>
-          <p className="hero-subtitle">Everyday pieces, thoughtfully chosen. Find your next favourite at Turquoise Bangladesh.</p>
+          <p className="hero-trust">Everyday pieces, thoughtfully chosen.</p>
+          <p className="hero-subtitle">Thoughtful footwear, denim and essentials, picked for the way you live.</p>
           <div className="hero-ctas">
-            <a className="button-primary" href="#collection">Shop the edit <span aria-hidden="true">↗</span></a>
+            <a className="button-primary hero-button" href="#collection">Shop the edit <span aria-hidden="true">↗</span></a>
             <a className="social-cta" href={instagram} target="_blank" rel="noreferrer">
               <span className="instagram-mark" aria-hidden="true">◎</span>
               <span className="social-copy"><strong>See us on Instagram</strong><small>Browse colours & details</small></span>
@@ -156,6 +276,29 @@ export default function Home() {
         </div>
         <div className="hero-bottom-fade" aria-hidden="true" />
         <div className="hero-index"><span>01 / EVERYDAY STYLE</span><span>DELIVERING NATIONWIDE</span></div>
+      </section>
+
+      <section className="bowl-statement" aria-label="Our approach">
+        <div className="bowl-statement-pin">
+          <div className="statement-copy" data-reveal>
+            <p className="eyebrow">THE TURQUOISE EDIT</p>
+            <h2>Everyday pieces,<br />chosen to move with you.</h2>
+            <p>Easy-to-wear shoes, denim and wardrobe essentials for the days that make up your life.</p>
+            <a className="button-primary" href="#collection">Explore the edit <span aria-hidden="true">↗</span></a>
+          </div>
+          <span className="statement-index">01 — STYLE, MADE YOURS</span>
+        </div>
+      </section>
+
+      <section className="feature-split" aria-label="The Turquoise collection">
+        <div className="feature-copy" data-reveal>
+          <p className="eyebrow">MADE FOR EVERYDAY</p>
+          <h2>Good things<br />go with you.</h2>
+          <div className="feature-rule" />
+          <div className="feature-detail"><strong>For the everyday</strong><p>From a reliable pair of shoes to pieces you reach for again and again, find your next favourite in the Turquoise edit.</p></div>
+          <a className="button-primary" href="#collection">Find your fit <span aria-hidden="true">↗</span></a>
+        </div>
+        <div className="feature-image"><Image src="/products/ig-hoodie.jpg" alt="Everyday essentials from the Turquoise collection" fill sizes="(max-width: 810px) 100vw, 42vw" priority={false} /></div>
       </section>
 
       <section className="trust-section" aria-label="Turquoise shopping details">
