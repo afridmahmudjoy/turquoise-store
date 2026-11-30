@@ -89,7 +89,7 @@ export default function Home() {
         <p className="catalog-note">Photos are from Turquoise’s Instagram. Message us to confirm the exact colour, size and availability before ordering.</p>
       </section>
 
-      <section className="promo-band" id="why-us"><div><p className="eyebrow">A LITTLE MORE VALUE</p><h2>More reasons<br/><em>to say yes.</em></h2></div><div className="promo-points"><p><b>50% off</b><span>Current listed styles</span></p><p><b>Extra 5% off</b><span>When you pay online by card</span></p><p><b>7-day exchange</b><span>Both-way delivery paid by Turquoise</span></p></div></section>
+      <section className="promo-band" id="why-us"><div><p className="eyebrow">A LITTLE MORE VALUE</p><h2>More reasons<br/><em>to say yes.</em></h2></div><div className="promo-points"><p><b>50% off</b><span>Current listed styles</span></p><p><b>Extra 5% off</b><span>Card payment arranged with Turquoise</span></p><p><b>7-day exchange</b><span>Both-way delivery paid by Turquoise</span></p></div></section>
 
       <section className="delivery section"><div><p className="eyebrow">FROM US TO YOU</p><h2>Delivered<br/><em>to your door.</em></h2></div><div className="delivery-cards"><div><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></div><div><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></div><div><span>03 / PAYMENT</span><strong>COD</strong><p>Cash on Delivery available</p></div></div></section>
 
