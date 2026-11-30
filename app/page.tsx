@@ -340,7 +340,7 @@ export default function Home() {
         <div className="delivery-cards">
           <article><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></article>
           <article><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></article>
-          <article><span>03 / PAYMENT</span><strong>COD · bKash · Nagad · Visa</strong><p>Choose a payment method at checkout. Arrange mobile and card payments with Turquoise.</p></article>
+          <article className="payment-card"><span>03 / PAYMENT OPTIONS</span><strong>Choose your way to pay</strong><div className="payment-methods" aria-label="Accepted payment methods"><span>Cash on Delivery</span><span>bKash</span><span>Nagad</span><span>Visa card</span></div><p>Pay at the door or arrange mobile banking and card payments with Turquoise.</p></article>
         </div>
       </section>
 

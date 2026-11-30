@@ -111,13 +111,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .text-link:hover span { transform: translate(2px, -2px); }
 
 .delivery-heading { margin-bottom: 35px; }
-.delivery-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
-.delivery-cards article { min-height: 165px; padding: 22px 20px; border-right: 1px solid var(--border-soft); display: flex; flex-direction: column; align-items: flex-start; }
-.delivery-cards article:first-child { padding-left: 0; }
-.delivery-cards article:last-child { border-right: 0; }
+.delivery-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.delivery-cards article { min-height: 165px; padding: 22px 20px; border: 1px solid var(--border-soft); border-radius: 16px; display: flex; flex-direction: column; align-items: flex-start; background: linear-gradient(145deg, #fff 12%, #f4fbfc 100%); }
 .delivery-cards span { color: var(--muted); font-size: 8px; font-weight: 600; letter-spacing: .13em; }
 .delivery-cards strong { margin-top: 16px; font-family: "Source Serif 4", Georgia, serif; font-size: 32px; font-weight: 600; letter-spacing: -.06em; }
 .delivery-cards p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+.delivery-cards .payment-card { background: linear-gradient(145deg, #f0fffc 0%, #f3f6ff 100%); }
+.delivery-cards .payment-card > strong { margin-top: 13px; font-family: "Inter Tight", Inter, sans-serif; font-size: 19px; font-weight: 500; letter-spacing: -.035em; }
+.payment-methods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.delivery-cards .payment-methods span { padding: 6px 9px; border: 1px solid rgba(16,33,61,.09); border-radius: 999px; background: rgba(255,255,255,.78); color: var(--ink-soft); font-size: 9px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+.delivery-cards .payment-card p { max-width: 280px; margin-top: 10px; line-height: 1.5; }
 
 .exchange-section { padding: 85px max(36px, calc((100vw - 1200px)/2)); display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; background: #0a0a0a; color: #fff; }
 .exchange-section .eyebrow { color: #aaa; }
@@ -255,11 +258,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .add-button { min-height: 38px; margin-top: 8px; padding: 0 10px; font-size: 9px; }
   .brand-note { padding: 67px 20px; }
   .delivery-heading { display: block; }
-  .delivery-cards article { min-height: 130px; padding: 15px 9px; }
-  .delivery-cards article:first-child { padding-left: 0; }
+  .delivery-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .delivery-cards article { min-height: 130px; padding: 16px 14px; }
+  .delivery-cards .payment-card { grid-column: 1 / -1; }
   .delivery-cards span { font-size: 7px; }
   .delivery-cards strong { margin-top: 13px; font-size: 25px; }
   .delivery-cards p { font-size: 8px; line-height: 1.4; }
+  .delivery-cards .payment-card > strong { font-size: 17px; }
+  .delivery-cards .payment-methods span { font-size: 8px; }
   .exchange-section { grid-template-columns: 1fr; gap: 25px; padding: 62px 20px; }
   .exchange-section h2 { font-size: 62px; }
   .exchange-detail { justify-self: start; padding-left: 75px; }
@@ -450,10 +456,13 @@ main { position: relative; }
 .feature-split:hover .feature-image img { transform: scale(1.035); }
 .feature-image.feature-logo { display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 50% 4%, rgba(143,213,241,.8) 0%, rgba(210,218,255,.48) 39%, rgba(255,255,255,.96) 76%); }
 .feature-image.feature-logo::after { display: none; }
+.feature-image.feature-logo::before { position: absolute; z-index: 0; inset: 0; content: ""; opacity: .72; background-image: radial-gradient(1.4px 1.4px at 24px 36px, rgba(255,255,255,.95) 50%, transparent 100%), radial-gradient(1.1px 1.1px at 88px 112px, rgba(47,224,208,.72) 50%, transparent 100%), radial-gradient(1.5px 1.5px at 153px 66px, rgba(255,255,255,.8) 50%, transparent 100%), radial-gradient(1px 1px at 53px 174px, rgba(91,124,240,.62) 50%, transparent 100%); background-size: 190px 220px; animation: logo-stars-rise 16s linear infinite; mask-image: linear-gradient(transparent 0%, #000 15%, #000 83%, transparent 100%); pointer-events: none; }
 .feature-logo-badge { position: relative; width: clamp(260px,31vw,430px); aspect-ratio: 1; overflow: hidden; border-radius: 50%; background: #3bd8c8; box-shadow: 0 0 0 12px rgba(47,224,208,.09), 0 24px 70px -20px rgba(0,166,160,.5); animation: logo-breathe 6s ease-in-out infinite; }
+.feature-logo-badge { z-index: 1; }
 .feature-logo-badge img { object-fit: cover; transform: none; }
 .feature-image.feature-logo.is-visible .feature-logo-badge img, .feature-split:hover .feature-logo-badge img { transform: none; }
 @keyframes logo-breathe { 0%, 100% { box-shadow: 0 0 0 12px rgba(47,224,208,.09), 0 24px 70px -20px rgba(0,166,160,.5); } 50% { box-shadow: 0 0 0 20px rgba(47,224,208,.12), 0 28px 86px -18px rgba(0,166,160,.58); } }
+@keyframes logo-stars-rise { from { background-position: 0 220px; } to { background-position: 0 0; } }
 .trust-section, .collection, .brand-note, .delivery-section, .faq-section, .site-footer { background: #fff; }
 .trust-section { border-color: var(--border-soft); }
 .trust-wordmark { color: var(--ink-soft); }
@@ -466,8 +475,7 @@ main { position: relative; }
 .brand-note { background: linear-gradient(130deg,#effcfb 0%,#f7f8ff 100%); }
 .exchange-section { background: var(--panel); }
 .delivery-cards { border-color: var(--border-soft); }
-.delivery-cards article:last-child strong { font-size: clamp(17px,2vw,24px); line-height: 1.2; letter-spacing: -.045em; }
-.delivery-cards article:last-child p { max-width: 250px; line-height: 1.45; }
+.delivery-cards .payment-card > strong { font-size: 19px; line-height: 1.2; letter-spacing: -.035em; }
 .faq-list { border-color: var(--border-soft); }
 
 @media (max-width: 810px) {
@@ -504,4 +512,6 @@ main { position: relative; }
   .feature-copy { padding: 76px 20px 56px; }
   .feature-detail { grid-template-columns: 1fr; gap: 8px; }
   .feature-image { min-height: 58vh; }
+  .delivery-cards { grid-template-columns: 1fr; }
+  .delivery-cards .payment-card { grid-column: auto; }
 }
