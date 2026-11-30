@@ -307,7 +307,7 @@ export default function Home() {
           <div className="feature-detail"><strong>For the everyday</strong><p>From a reliable pair of shoes to pieces you reach for again and again, find your next favourite in the Turquoise edit.</p></div>
           <a className="button-primary" href="#collection">Find your fit <span aria-hidden="true">↗</span></a>
         </div>
-        <div className="feature-image feature-logo" data-reveal><Image src="https://graph.facebook.com/567799846425965/picture?type=large" alt="Turquoise Bangladesh brand logo" fill sizes="(max-width: 810px) 100vw, 42vw" unoptimized priority={false} /></div>
+        <div className="feature-image feature-logo" data-reveal><Image src="/turquoise-logo.jpg" alt="Turquoise Bangladesh brand logo" fill sizes="(max-width: 810px) 100vw, 42vw" unoptimized priority={false} /></div>
       </section>
 
       <section className="trust-section" aria-label="Turquoise shopping details">
