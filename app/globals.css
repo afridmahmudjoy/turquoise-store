@@ -98,9 +98,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .price-block strong { font-size: 13px; font-weight: 600; letter-spacing: -.04em; }
 .price-block del { color: #a3a3a3; font-size: 10px; }
 .product-note { min-height: 14px; margin-top: 11px; }
-.product-variants { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-.product-variant { padding: 6px 9px; border: 1px solid var(--border-soft); border-radius: 999px; background: #fff; color: var(--muted); font-size: 8px; line-height: 1; transition: color .2s, background .2s, border-color .2s; }
-.product-variant:hover, .product-variant.active { border-color: var(--text); background: var(--text); color: #fff; }
+.instagram-product-link { display: inline-flex; width: fit-content; margin-top: 2px; color: var(--muted); font-size: 9px; text-decoration: underline; text-decoration-color: #d5d5d5; text-underline-offset: 3px; transition: color .2s; }
+.instagram-product-link:hover { color: var(--text); text-decoration-color: currentColor; }
 .add-button { width: 100%; min-height: 42px; margin-top: 13px; padding: 0 13px; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border-soft); border-radius: 999px; background: #fff; color: var(--text); font-size: 10px; font-weight: 500; transition: color .2s, background .2s, border-color .2s; }
 .add-button:hover { border-color: #0a0a0a; background: #0a0a0a; color: #fff; }
 .catalog-note { margin: 26px 0 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
@@ -252,8 +251,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .price-block strong { font-size: 12px; }
   .price-block del { font-size: 9px; }
   .product-note { min-height: 24px; margin-top: 9px; font-size: 8px; }
-  .product-variants { gap: 4px; margin-top: 8px; }
-  .product-variant { padding: 6px 7px; font-size: 7px; }
   .sizes { font-size: 9px; }
   .add-button { min-height: 38px; margin-top: 8px; padding: 0 10px; font-size: 9px; }
   .brand-note { padding: 67px 20px; }
