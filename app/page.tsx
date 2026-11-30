@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Product = {
   id: string;
@@ -54,68 +54,46 @@ function ChevronUp() {
 }
 
 function BowlAtmosphere() {
-  useEffect(() => {
-    const canvas = document.querySelector<HTMLCanvasElement>("#bowl-glow");
-    const context = canvas?.getContext("2d", { alpha: false });
-    if (!canvas || !context) return;
+  const glowRef = useRef<HTMLDivElement>(null);
 
-    const width = 96;
-    const height = 60;
-    canvas.width = width;
-    canvas.height = height;
-    const stops = [
-      [0, 0.3, 0.34, 0.22], [0.03, 0.45, 0.38, 0.26], [0.08, 0.65, 0.38, 0.22],
-      [0.18, 0.8, 0.38, 0.22], [0.4, 0.95, 0.38, 0.19], [0.66, 1.05, 0.46, 0.16],
-      [0.87, 1.05, 0.66, 0.13], [1.15, 1.1, 0.9, 0.1], [1.43, 1.3, 1.6, 0.1], [1.8, 2.4, 3, 0.1],
-    ];
+  useEffect(() => {
+    const glow = glowRef.current;
+    if (!glow) return;
+    const stops = [[0, 76, 48], [0.08, 82, 66], [0.4, 90, 90], [0.87, 145, 115], [1.43, 230, 160], [1.8, 340, 220]];
     const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
     const smooth = (value: number) => { const t = clamp(value); return t * t * (3 - 2 * t); };
     const mix = (a: number, b: number, t: number) => a + (b - a) * t;
     const white = [255, 255, 255];
-    const rim = [210, 218, 255];
-    const cyan = [143, 213, 241];
     const statementAccent = [63, 124, 255];
     const statementFinal = [16, 33, 61];
     const statementLetters = Array.from(document.querySelectorAll<HTMLElement>(".statement-letter"));
     let frame = 0;
-    let lastPaint = 0;
-    let tip = -0.3;
-    let half = 0.3;
-    let softness = 0.1;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const paint = (time: number) => {
+    const update = () => {
+      frame = 0;
       const viewportHeight = window.innerHeight || 1;
       const q = window.scrollY / viewportHeight;
-      const intro = reducedMotion ? 1 : smooth((time - 120) / 1000);
-      let targetTip = stops[0][1];
-      let targetHalf = stops[0][2];
-      let targetSoft = stops[0][3];
+      let width = stops[0][1];
+      let height = stops[0][2];
       for (let i = 0; i < stops.length - 1; i++) {
         const left = stops[i];
         const right = stops[i + 1];
         if (q >= left[0] && q <= right[0]) {
           const progress = (q - left[0]) / (right[0] - left[0]);
-          targetTip = mix(left[1], right[1], progress);
-          targetHalf = mix(left[2], right[2], progress);
-          targetSoft = mix(left[3], right[3], progress);
+          width = mix(left[1], right[1], progress);
+          height = mix(left[2], right[2], progress);
           break;
         }
         if (q > stops[stops.length - 1][0]) {
-          targetTip = stops[stops.length - 1][1];
-          targetHalf = stops[stops.length - 1][2];
-          targetSoft = stops[stops.length - 1][3];
+          width = stops[stops.length - 1][1];
+          height = stops[stops.length - 1][2];
         }
       }
-      const drift = reducedMotion ? 0 : time;
-      const desiredTip = mix(-0.3, targetTip + Math.sin(drift * 0.00033 + 1.3) * 0.02, intro);
-      const desiredHalf = mix(0.3, targetHalf + Math.sin(drift * 0.0005) * 0.015, intro);
-      tip += (desiredTip - tip) * (intro < 1 ? 0.045 : 0.12);
-      half += (desiredHalf - half) * (intro < 1 ? 0.045 : 0.12);
-      softness += (targetSoft - softness) * 0.12;
-      const aspect = window.innerWidth / viewportHeight;
-      const fadeOut = 1 - smooth((q - 3.05) / 0.55);
-      const pixels = context.createImageData(width, height);
+      const intro = reducedMotion ? 1 : smooth(performance.now() / 900);
+      glow.style.setProperty("--bowl-width", `${mix(0, width, intro)}vw`);
+      glow.style.setProperty("--bowl-height", `${mix(0, height, intro)}vh`);
+      glow.style.setProperty("--bowl-opacity", String(1 - smooth((q - 3.05) / 0.55)));
 
       const statementProgress = reducedMotion ? 1 : clamp((q - 0.56) / 2.03);
       statementLetters.forEach((letter, index) => {
@@ -139,47 +117,16 @@ function BowlAtmosphere() {
         letter.style.color = `rgb(${color.map(Math.round).join(",")})`;
         letter.style.filter = `blur(${blur.toFixed(2)}px)`;
       });
-
-      for (let y = 0; y < height; y++) {
-        const py = y / (height - 1);
-        const boundary = py < tip ? half * aspect * Math.pow(Math.max(0, 1 - py / Math.max(tip, 0.001)), 0.72) : 0;
-        for (let x = 0; x < width; x++) {
-          const px = Math.abs((x / (width - 1) - 0.5) * aspect);
-          const distance = boundary - px;
-          const inside = py < tip && distance > -softness;
-          let fill = inside ? smooth(0.5 + distance / Math.max(softness * 2, 0.001)) * fadeOut : 0;
-          fill = clamp(fill);
-          const blend = fill < 0.38 ? smooth(fill / 0.38) : 0;
-          const secondBlend = fill < 0.38 ? 0 : smooth((fill - 0.38) / 0.62);
-          const color = fill < 0.38 ? white.map((channel, index) => mix(channel, rim[index], blend)) : rim.map((channel, index) => mix(channel, cyan[index], secondBlend));
-          const offset = (y * width + x) * 4;
-          pixels.data[offset] = color[0];
-          pixels.data[offset + 1] = color[1];
-          pixels.data[offset + 2] = color[2];
-          pixels.data[offset + 3] = 255;
-        }
-      }
-      context.putImageData(pixels, 0, 0);
     };
 
-    const onScroll = () => {
-      if (reducedMotion) paint(performance.now());
-    };
-    const animate = (time: number) => {
-      if (time - lastPaint > 28) {
-        lastPaint = time;
-        paint(time);
-      }
-      frame = requestAnimationFrame(animate);
-    };
-    if (reducedMotion) paint(performance.now());
-    else frame = requestAnimationFrame(animate);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const scheduleUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, []);
 
@@ -193,7 +140,7 @@ function BowlAtmosphere() {
     return () => observer.disconnect();
   }, []);
 
-  return <canvas id="bowl-glow" className="bowl-glow" aria-hidden="true" />;
+  return <div ref={glowRef} className="bowl-glow" aria-hidden="true" />;
 }
 
 export default function Home() {
@@ -286,7 +233,6 @@ export default function Home() {
         <div className="hero-curves hero-curves-right" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`right-${index}`} style={{ width: `${60 + index * 10}px`, right: `${index * 2.15}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
         <div className="hero-curves hero-curves-top" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <span className="curve-line" key={`top-${index}`} style={{ height: `${35 + index * 8}px`, top: `${index * 2}%`, animationDelay: `${index * 0.25}s` }} />)}</div>
         <div className="hero-content">
-          <p className="eyebrow">THE TURQUOISE EDIT · BANGLADESH</p>
           <div className="hero-kicker"><span className="turquoise-mark" aria-hidden="true"><i /><i /></span>EVERYDAY STYLE · BANGLADESH</div>
           <h1>Good style,<br /><span className="serif-italic">your way.</span></h1>
           <p className="hero-trust">Everyday pieces, thoughtfully chosen.</p>

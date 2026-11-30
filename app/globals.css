@@ -300,7 +300,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 body { font-family: "Inter Tight", Inter, system-ui, sans-serif; overflow-x: hidden; }
 main { position: relative; }
-.bowl-glow { position: fixed; z-index: 0; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+.bowl-glow { position: fixed; z-index: 0; inset: 0; overflow: hidden; width: 100vw; height: 100vh; pointer-events: none; background: #fff; }
+.bowl-glow::before { position: absolute; top: -7vh; left: 50%; width: var(--bowl-width,76vw); height: var(--bowl-height,48vh); border-radius: 0 0 50% 50%; content: ""; transform: translateX(-50%); background: radial-gradient(ellipse 112% 108% at 50% 0%,#8fd5f1 0%,#c7d9f7 42%,#d2daff 72%,rgba(255,255,255,0) 100%); filter: blur(28px); opacity: var(--bowl-opacity,1); transition: width .22s var(--ease), height .22s var(--ease), opacity .24s linear; }
 .site-header { top: 20px; left: 50%; width: min(calc(100% - 64px), 1160px); height: 62px; padding: 0 10px 0 22px; border: 1px solid rgba(16,33,61,.06); border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 1px 0 rgba(16,33,61,.04), 0 10px 30px -18px rgba(16,33,61,.3); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .site-header::before { display: none; }
 .wordmark { color: var(--ink); font-size: 25px; }
@@ -323,6 +324,7 @@ main { position: relative; }
 .hero-subtitle { max-width: 450px; margin: 11px 0 27px; color: var(--ink-soft); font-size: 15px; }
 .hero-index { color: rgba(16,33,61,.65); }
 .hero-curves-left .curve-line, .hero-curves-right .curve-line, .hero-curves-top .curve-line { border-color: rgba(255,255,255,.72); }
+.hero-curves { display: none; }
 .hero-bottom-fade { background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,.22) 45%, rgba(255,255,255,.76) 100%); }
 .hero-ctas { margin-top: 3px; }
 .button-primary { position: relative; padding-right: 62px; overflow: hidden; background: var(--ink); color: #fff; font-family: "Inter Tight", Inter, sans-serif; font-weight: 500; }
