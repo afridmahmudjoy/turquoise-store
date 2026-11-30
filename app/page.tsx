@@ -74,6 +74,9 @@ function BowlAtmosphere() {
     const white = [255, 255, 255];
     const rim = [210, 218, 255];
     const cyan = [143, 213, 241];
+    const statementAccent = [63, 124, 255];
+    const statementFinal = [16, 33, 61];
+    const statementLetters = Array.from(document.querySelectorAll<HTMLElement>(".statement-letter"));
     let frame = 0;
     let lastPaint = 0;
     let tip = -0.3;
@@ -113,6 +116,29 @@ function BowlAtmosphere() {
       const aspect = window.innerWidth / viewportHeight;
       const fadeOut = 1 - smooth((q - 3.05) / 0.55);
       const pixels = context.createImageData(width, height);
+
+      const statementProgress = reducedMotion ? 1 : clamp((q - 0.56) / 2.03);
+      statementLetters.forEach((letter, index) => {
+        const reveal = clamp((statementProgress * 1.16 - index / Math.max(statementLetters.length, 1)) / 0.16);
+        let color = [255, 255, 255];
+        let blur = 8;
+        let opacity = 0;
+        if (reveal < 0.35) {
+          opacity = reveal / 0.35;
+          blur = mix(8, 1.5, reveal / 0.35);
+        } else if (reveal < 0.7) {
+          opacity = 1;
+          blur = mix(1.5, 0, (reveal - 0.35) / 0.35);
+          color = white.map((channel, channelIndex) => mix(channel, statementAccent[channelIndex], (reveal - 0.35) / 0.35));
+        } else {
+          opacity = 1;
+          blur = 0;
+          color = statementAccent.map((channel, channelIndex) => mix(channel, statementFinal[channelIndex], (reveal - 0.7) / 0.3));
+        }
+        letter.style.opacity = String(opacity);
+        letter.style.color = `rgb(${color.map(Math.round).join(",")})`;
+        letter.style.filter = `blur(${blur.toFixed(2)}px)`;
+      });
 
       for (let y = 0; y < height; y++) {
         const py = y / (height - 1);
@@ -282,7 +308,10 @@ export default function Home() {
         <div className="bowl-statement-pin">
           <div className="statement-copy" data-reveal>
             <p className="eyebrow">THE TURQUOISE EDIT</p>
-            <h2>Everyday pieces,<br />chosen to move with you.</h2>
+            <h2 aria-label="Everyday pieces, chosen to move with you.">
+              <span className="statement-line" aria-hidden="true">{["Everyday", "pieces,"].map((word) => <span className="statement-word" key={word}>{Array.from(word).map((letter, index) => <span className="statement-letter" key={`${word}-${index}`}>{letter}</span>)}{" "}</span>)}</span>
+              <span className="statement-line" aria-hidden="true">{["chosen", "to", "move", "with", "you."].map((word) => <span className="statement-word" key={word}>{Array.from(word).map((letter, index) => <span className="statement-letter" key={`${word}-${index}`}>{letter}</span>)}{" "}</span>)}</span>
+            </h2>
             <p>Easy-to-wear shoes, denim and wardrobe essentials for the days that make up your life.</p>
             <a className="button-primary" href="#collection">Explore the edit <span aria-hidden="true">↗</span></a>
           </div>
@@ -298,7 +327,7 @@ export default function Home() {
           <div className="feature-detail"><strong>For the everyday</strong><p>From a reliable pair of shoes to pieces you reach for again and again, find your next favourite in the Turquoise edit.</p></div>
           <a className="button-primary" href="#collection">Find your fit <span aria-hidden="true">↗</span></a>
         </div>
-        <div className="feature-image"><Image src="/products/ig-hoodie.jpg" alt="Everyday essentials from the Turquoise collection" fill sizes="(max-width: 810px) 100vw, 42vw" priority={false} /></div>
+        <div className="feature-image" data-reveal><Image src="/products/ig-hoodie.jpg" alt="Everyday essentials from the Turquoise collection" fill sizes="(max-width: 810px) 100vw, 42vw" priority={false} /></div>
       </section>
 
       <section className="trust-section" aria-label="Turquoise shopping details">

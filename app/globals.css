@@ -339,6 +339,9 @@ main { position: relative; }
 .statement-copy.is-visible { opacity: 1; transform: translateY(0); }
 .statement-copy .eyebrow { color: var(--ink-soft); }
 .statement-copy h2 { margin: 18px 0 18px; font-size: clamp(39px,6.7vw,78px); font-weight: 500; line-height: .99; letter-spacing: -.065em; }
+.statement-line { display: block; }
+.statement-word { display: inline-block; white-space: nowrap; }
+.statement-letter { display: inline-block; will-change: opacity, filter, color; }
 .statement-copy > p:not(.eyebrow) { max-width: 520px; margin: 0 auto 25px; color: var(--ink-soft); font-size: clamp(15px,1.5vw,19px); line-height: 1.5; }
 .statement-copy .button-primary { pointer-events: auto; }
 .statement-index { position: absolute; right: 5.7vw; bottom: 30px; color: rgba(16,33,61,.64); font-size: 9px; font-weight: 600; letter-spacing: .13em; }
@@ -356,7 +359,8 @@ main { position: relative; }
 .feature-copy .button-primary:hover > span { color: var(--ink); }
 .feature-image { position: relative; min-height: 100%; overflow: hidden; background: #20334f; }
 .feature-image::after { position: absolute; inset: 0; content: ""; background: linear-gradient(180deg,rgba(16,33,61,.05),rgba(16,33,61,.28)); pointer-events: none; }
-.feature-image img { object-fit: cover; object-position: center; transition: transform 1.4s var(--ease); }
+.feature-image img { object-fit: cover; object-position: center; transform: scale(1.08); transition: transform 1.4s var(--ease); }
+.feature-image.is-visible img { transform: scale(1); }
 .feature-split:hover .feature-image img { transform: scale(1.035); }
 .trust-section, .collection, .brand-note, .delivery-section, .faq-section, .site-footer { background: #fff; }
 .trust-section { border-color: var(--border-soft); }
