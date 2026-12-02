@@ -375,7 +375,7 @@ export default function Home() {
         <div className="filters" aria-label="Filter products" data-reveal>{categories.map((category) => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
         <p className="fit-help" data-reveal>Size ranges are shown on each style. Need help choosing a fit? <a href={instagramInbox} target="_blank" rel="noreferrer">Ask us on Instagram ↗</a></p>
         <div className="product-grid">
-          {visibleProducts.map((product) => <article className="product-card" data-reveal key={product.id}>
+          {visibleProducts.map((product) => <article className={`product-card${product.id.startsWith("chunky-") ? " product-card-featured-footwear" : ""}`} data-reveal key={product.id}>
             <div className="product-art"><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/>{product.price && product.original && <span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% OFF</span>}</div>
             <div className="product-info"><div><p className="product-category">{product.category}</p><h3>{product.name}</h3><p className="sizes">Sizes: {product.sizes}</p></div><div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <del>{money(product.original)}</del>}</> : <strong>Ask for price</strong>}</div></div>
             <p className="product-note">{product.note}</p>

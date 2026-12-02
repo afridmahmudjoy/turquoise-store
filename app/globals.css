@@ -537,6 +537,10 @@ html.reveal-ready [data-reveal].is-visible {
 .product-art { transition: border-radius .45s var(--ease), box-shadow .45s var(--ease); }
 .product-card:hover .product-art { border-radius: 18px; box-shadow: 0 14px 38px -24px rgba(16,33,61,.42); }
 .product-card:hover .product-photo { transform: scale(1.045); }
+.product-card-featured-footwear .product-photo,
+.product-card-featured-footwear:hover .product-photo { transform: scale(.88); }
+.product-card-featured-footwear .product-art,
+.product-card-featured-footwear .product-photo { background: #f5f7f8; }
 
 @media (max-width: 810px) {
   .site-header { top: 12px; width: calc(100% - 32px); height: 56px; padding: 0 7px 0 18px; }
