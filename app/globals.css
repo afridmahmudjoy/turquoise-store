@@ -159,7 +159,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .suggestion-promise { max-width: 385px; margin-top: 40px; padding-top: 18px; border-top: 1px solid rgba(16,33,61,.13); display: grid; grid-template-columns: 42px 1fr; gap: 16px; align-items: start; }
 .suggestion-promise span { width: 34px; height: 34px; border: 1px solid rgba(16,33,61,.22); border-radius: 50%; display: grid; place-items: center; color: var(--ink-soft); font-family: "Source Serif 4", Georgia, serif; font-size: 13px; font-style: italic; }
 .suggestion-promise p { margin: 3px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.suggestion-form { padding: clamp(22px, 4vw, 38px); border: 1px solid rgba(16,33,61,.1); border-radius: 20px; background: rgba(255,255,255,.88); box-shadow: 0 24px 70px -52px rgba(16,33,61,.45); }
+.suggestion-form { position: relative; isolation: isolate; padding: clamp(22px, 4vw, 38px); border: 1px solid transparent; border-radius: 20px; background: linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) padding-box, linear-gradient(125deg,#8ce6dc,#d5f6ef,#b8c5ff,#83ded3,#8ce6dc) border-box; background-size: 100% 100%, 240% 240%; background-position: 0 0, 0% 50%; box-shadow: 0 24px 70px -52px rgba(16,33,61,.45); animation: suggestion-border-flow 8s ease-in-out infinite; }
+.suggestion-form::before { content: ""; position: absolute; inset: -7px; z-index: -1; border-radius: inherit; background: linear-gradient(115deg,rgba(7,139,145,.4),rgba(139,160,255,.38),rgba(50,202,188,.42)); background-size: 220% 220%; filter: blur(15px); opacity: .48; animation: suggestion-aura-shift 7s ease-in-out infinite alternate; transition: opacity 280ms ease; pointer-events: none; }
+.suggestion-form:focus-within::before, .suggestion-form:hover::before { opacity: .72; }
+@keyframes suggestion-border-flow { 0%, 100% { background-position: 0 0, 0% 50%; } 50% { background-position: 0 0, 100% 50%; } }
+@keyframes suggestion-aura-shift { from { background-position: 0% 50%; transform: scale(.99); } to { background-position: 100% 50%; transform: scale(1.015); } }
 .suggestion-field { min-width: 0; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; color: var(--ink); font-size: 11px; font-weight: 600; letter-spacing: -.015em; }
 .suggestion-field > span { display: inline; color: var(--muted); font-size: 10px; font-weight: 400; }
 .suggestion-field input, .suggestion-field select, .suggestion-field textarea { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(16,33,61,.14); border-radius: 10px; background: #fff; color: var(--ink); font-size: 13px; font-weight: 400; letter-spacing: 0; }
@@ -643,4 +647,5 @@ html.reveal-ready [data-reveal].is-visible {
     transition: none;
   }
   .product-card:hover .product-art { border-radius: 0; box-shadow: none; }
+  .suggestion-form, .suggestion-form::before { animation: none !important; }
 }
