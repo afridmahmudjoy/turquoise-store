@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 type Product = {
   id: string;
@@ -17,6 +17,7 @@ type Product = {
 };
 
 const instagram = "https://www.instagram.com/turquoise.official.bd/";
+const whatsappBusinessNumber = "8801815699554";
 const instagramInbox = "https://www.instagram.com/direct/inbox/";
 const products: Product[] = [
   { id: "chunky-chelsea-boots-black-dec-2026", name: "Chunky Chelsea Boots · Black", category: "Premium footwear", price: 1950, original: 3900, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · easy slip-on", image: "/products/chunky-chelsea-boots-black.jpg", imageAlt: "Black genuine leather chunky Chelsea boots with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgdgVshkyLz/" },
@@ -173,6 +174,8 @@ export default function Home() {
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", deliveryZone: "", payment: "Cash on Delivery" });
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [suggestion, setSuggestion] = useState({ product: "", details: "", method: "email", contact: "" });
+  const [suggestionHref, setSuggestionHref] = useState("");
 
   useEffect(() => {
     const dismissed = window.sessionStorage.getItem("turquoise-offer-dismissed");
@@ -267,6 +270,24 @@ export default function Home() {
     setCopyFailed(!success);
   }
 
+  function prepareSuggestion(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const methodLabel = suggestion.method === "whatsapp" ? "WhatsApp" : suggestion.method === "instagram" ? "Instagram" : "email";
+    const message = [
+      "Hello TURQUOISE! I'd like to suggest a product:",
+      `Product idea: ${suggestion.product.trim()}`,
+      suggestion.details.trim() ? `Details: ${suggestion.details.trim()}` : "",
+      `Please contact me via ${methodLabel}: ${suggestion.contact.trim()}`,
+      "I agree to be contacted about this product suggestion.",
+    ].filter(Boolean).join("\n");
+    setSuggestionHref(`https://wa.me/${whatsappBusinessNumber}?text=${encodeURIComponent(message)}`);
+  }
+
+  function updateSuggestionMethod(method: string) {
+    setSuggestion((current) => ({ ...current, method, contact: "" }));
+    setSuggestionHref("");
+  }
+
   function closeMenu() {
     setMenuOpen(false);
   }
@@ -294,7 +315,7 @@ export default function Home() {
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Turquoise home"><Image className="wordmark-mark" src="/turquoise-logo.jpg" alt="" width={34} height={34} /><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={128} height={20} unoptimized /><sup>®</sup></a>
         <nav className="header-nav" aria-label="Primary navigation">
-          <a href="#collection">Shop</a><a href="#delivery">Delivery</a><a href="#about">About</a>
+          <a href="#collection">Shop</a><a href="#suggestions">Suggest a product</a><a href="#delivery">Delivery</a><a href="#about">About</a>
         </nav>
         <div className="header-actions">
           <button className="bag-button" onClick={() => setCartOpen(true)} aria-label={`Open shopping bag, ${cartQuantity} items`}>
@@ -309,6 +330,7 @@ export default function Home() {
       <div className={`menu-overlay${menuOpen ? " is-open" : ""}`} id="site-menu" aria-hidden={!menuOpen}>
         <nav className="menu-nav" aria-label="Main navigation">
           <a href="#collection" onClick={closeMenu}>Shop styles</a>
+          <a href="#suggestions" onClick={closeMenu}>Suggest a product</a>
           <a href="#delivery" onClick={closeMenu}>Delivery</a>
           <a href="#exchange" onClick={closeMenu}>Exchange</a>
           <a href="#faq" onClick={closeMenu}>FAQs</a>
@@ -386,6 +408,29 @@ export default function Home() {
         <p className="catalog-note" data-reveal>Each colour and style has its own card. Links open the product post and its photo carousel where available. Sizes and stock are confirmed by the Turquoise team before your order is final. Message us for more photos or fit help.</p>
       </section>
 
+      <section className="suggestions-section section" id="suggestions" aria-labelledby="suggestions-title">
+        <div className="suggestion-layout">
+          <div className="suggestion-intro" data-reveal>
+            <p className="eyebrow">SHAPE WHAT COMES NEXT</p>
+            <h2 id="suggestions-title">What should we <span className="serif-italic">make room for?</span></h2>
+            <p className="suggestion-lede">Have a product in mind? Tell us what you would love to see from TURQUOISE.</p>
+            <div className="suggestion-promise"><span>01</span><p>If it joins the collection, we will reach out using your preferred contact details.</p></div>
+          </div>
+          <form className="suggestion-form" onSubmit={prepareSuggestion} data-reveal>
+            <label className="suggestion-field">Product idea<input name="product" value={suggestion.product} onChange={(event) => { setSuggestion({ ...suggestion, product: event.target.value }); setSuggestionHref(""); }} placeholder="What would you like us to add?" maxLength={120} required /></label>
+            <label className="suggestion-field">A little more detail <span>(optional)</span><textarea name="details" value={suggestion.details} onChange={(event) => { setSuggestion({ ...suggestion, details: event.target.value }); setSuggestionHref(""); }} placeholder="Style, colour, material or anything else…" maxLength={500} rows={3} /></label>
+            <div className="suggestion-contact-grid">
+              <label className="suggestion-field">Preferred reminder method<select name="method" value={suggestion.method} onChange={(event) => updateSuggestionMethod(event.target.value)}><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option></select></label>
+              <label className="suggestion-field">{suggestion.method === "whatsapp" ? "WhatsApp number" : suggestion.method === "instagram" ? "Instagram username" : "Email address"}<input name="contact" type={suggestion.method === "email" ? "email" : suggestion.method === "whatsapp" ? "tel" : "text"} value={suggestion.contact} onChange={(event) => { setSuggestion({ ...suggestion, contact: event.target.value }); setSuggestionHref(""); }} placeholder={suggestion.method === "whatsapp" ? "+880 1XXXXXXXXX" : suggestion.method === "instagram" ? "@yourusername" : "you@example.com"} maxLength={120} required /></label>
+            </div>
+            <label className="suggestion-consent"><input type="checkbox" required /><span>I agree that TURQUOISE may contact me about this product suggestion using the details above.</span></label>
+            <button className="button-primary suggestion-submit" type="submit">Prepare my suggestion <span aria-hidden="true">↗</span></button>
+            <p className="suggestion-privacy">Your request is prepared as a WhatsApp message to TURQUOISE. It is only sent when you open WhatsApp and tap Send.</p>
+            {suggestionHref && <div className="suggestion-ready" role="status" aria-live="polite"><strong>Your suggestion is ready.</strong><p>Open WhatsApp and send the message to finish. We will receive your idea and preferred reminder contact in our business inbox.</p><a href={suggestionHref} target="_blank" rel="noreferrer">Open WhatsApp & send suggestion <span aria-hidden="true">↗</span></a></div>}
+          </form>
+        </div>
+      </section>
+
       <section className="brand-note" id="about">
         <p className="eyebrow" data-reveal>STYLE, MADE YOURS</p>
         <h2 data-reveal>The pieces you reach for,<br /><span className="serif-italic">again and again.</span></h2>
@@ -417,7 +462,7 @@ export default function Home() {
       </section>
 
       <footer className="site-footer" id="contact">
-        <div className="footer-main" data-reveal><div><a className="wordmark footer-wordmark" href="#home"><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={150} height={24} unoptimized /><sup>®</sup></a><p>Wear Bold, Wear <span className="brand-wordmark footer-brand-wordmark" role="img" aria-label="TURQUOISE" />.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
+        <div className="footer-main" data-reveal><div><a className="wordmark footer-wordmark" href="#home"><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={150} height={24} unoptimized /><sup>®</sup></a><p>Wear Bold, Wear <span className="brand-wordmark footer-brand-wordmark" role="img" aria-label="TURQUOISE" />.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href="#suggestions">Suggest a product ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
         <div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
       </footer>
 
