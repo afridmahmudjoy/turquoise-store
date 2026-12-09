@@ -19,6 +19,7 @@ type Product = {
 const instagram = "https://www.instagram.com/turquoise.official.bd/";
 const whatsappBusinessNumber = "8801815699554";
 const instagramInbox = "https://www.instagram.com/direct/inbox/";
+const deliveryRates = { insideDhaka: 70, outsideDhaka: 120 };
 const products: Product[] = [
   { id: "chunky-chelsea-boots-black-dec-2026", name: "Chunky Chelsea Boots · Black", category: "Premium footwear", price: 1950, original: 3900, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · easy slip-on", image: "/products/chunky-chelsea-boots-black.jpg", imageAlt: "Black genuine leather chunky Chelsea boots with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgdgVshkyLz/" },
   { id: "chunky-leather-loafers-black-dec-2026", name: "Chunky Leather Loafers · Black", category: "Premium footwear", price: 1690, original: 3380, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · smart-casual to formal", image: "/products/chunky-leather-loafers-black.jpg", imageAlt: "Black genuine leather chunky loafers with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgcW2pXkrif/" },
@@ -216,7 +217,7 @@ export default function Home() {
   const cartQuantity = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
   const subtotal = cartItems.reduce((sum, product) => sum + (product.price || 0) * cart[product.id], 0);
   const cardTotal = Math.round(subtotal * 0.95);
-  const delivery = customer.deliveryZone === "Inside Dhaka" ? 70 : 100;
+  const delivery = customer.deliveryZone === "Inside Dhaka" ? deliveryRates.insideDhaka : deliveryRates.outsideDhaka;
   const total = (customer.payment === "Visa card" ? cardTotal : subtotal) + (customer.deliveryZone ? delivery : 0);
   const orderRequirements: string[] = [];
   if (!cartItems.length) orderRequirements.push("add an item to your bag");
@@ -448,8 +449,8 @@ export default function Home() {
       <section className="delivery-section section" id="delivery">
         <div className="section-heading delivery-heading" data-reveal><div><p className="eyebrow">FROM US TO YOU</p><h2>Delivered<br /><span className="serif-italic">to your door.</span></h2></div><p>Choose your area at checkout to see the delivery estimate.</p></div>
         <div className="delivery-cards">
-          <article data-reveal><span>01 / DHAKA</span><strong>৳70</strong><p>Delivery inside Dhaka</p></article>
-          <article data-reveal><span>02 / OUTSIDE DHAKA</span><strong>৳100</strong><p>Delivery across Bangladesh</p></article>
+          <article data-reveal><span>01 / DHAKA</span><strong>{money(deliveryRates.insideDhaka)}</strong><p>Delivery inside Dhaka</p></article>
+          <article data-reveal><span>02 / OUTSIDE DHAKA</span><strong>{money(deliveryRates.outsideDhaka)}</strong><p>Delivery across Bangladesh</p></article>
           <article className="payment-card" data-reveal><span>03 / PAYMENT OPTIONS</span><strong>Choose your way to pay</strong><div className="payment-methods" aria-label="Accepted payment methods"><span>Cash on Delivery</span><span>bKash</span><span>Nagad</span><span>Visa card</span></div><p>Cash on Delivery is paid to the courier. For bKash, Nagad, or Visa, wait for Turquoise to confirm your order and send payment instructions in Instagram chat. No payment is taken on this website. Visa card orders receive an extra 5% discount.</p></article>
         </div>
       </section>
@@ -463,7 +464,7 @@ export default function Home() {
         <div className="section-heading" data-reveal><div><p className="eyebrow">GOOD TO KNOW</p><h2>A few <span className="serif-italic">answers.</span></h2></div><p>Need a hand? Message us on Instagram.</p></div>
         <div className="faq-list">
           <details data-reveal><summary>How do I place an order?<span>＋</span></summary><p>Choose styles and sizes, then enter your delivery details. Copy the order summary and send it to Turquoise on Instagram. The team confirms size availability, delivery, and your final total before the order is final.</p></details>
-          <details data-reveal><summary>How much is delivery?<span>＋</span></summary><p>Delivery is ৳70 inside Dhaka and ৳100 outside Dhaka. Cash on Delivery is paid to the courier. For bKash, Nagad, or Visa, Turquoise will confirm the payment steps in Instagram after confirming your order.</p></details>
+          <details data-reveal><summary>How much is delivery?<span>＋</span></summary><p>Delivery is {money(deliveryRates.insideDhaka)} inside Dhaka and {money(deliveryRates.outsideDhaka)} outside Dhaka. Cash on Delivery is paid to the courier. For bKash, Nagad, or Visa, Turquoise will confirm the payment steps in Instagram after confirming your order.</p></details>
           <details data-reveal><summary>How do bKash, Nagad, and Visa payments work?<span>＋</span></summary><p>Select your preference when preparing the order. Do not send payment yet: Turquoise confirms stock and the final total, then shares payment instructions in Instagram chat. This website does not take payments. Visa card orders receive an extra 5% discount.</p></details>
           <details data-reveal><summary>What is the exchange policy?<span>＋</span></summary><p>Message Turquoise on Instagram with your order details within 7 days of receiving your item. The team will confirm item-condition requirements and the next steps. Turquoise covers both delivery charges for an exchange.</p></details>
         </div>
