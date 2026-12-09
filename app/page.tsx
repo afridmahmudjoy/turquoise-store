@@ -1,24 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-
-type Product = {
-  id: string;
-  name: string;
-  category: string;
-  price?: number;
-  original?: number;
-  sizes: string;
-  note: string;
-  image: string;
-  imageAlt: string;
-  instagramPostUrl?: string;
-};
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { ProductPicker, money, storefrontCategory, type Product } from "./product-picker";
+import { ShopDialog } from "./shop-dialog";
 
 const instagram = "https://www.instagram.com/turquoise.official.bd/";
 const whatsappBusinessNumber = "8801815699554";
-const instagramInbox = "https://www.instagram.com/direct/inbox/";
+const instagramChat = "https://ig.me/m/turquoise.official.bd";
 const deliveryRates = { insideDhaka: 70, outsideDhaka: 120 };
 const products: Product[] = [
   { id: "chunky-chelsea-boots-black-dec-2026", name: "Chunky Chelsea Boots · Black", category: "Premium footwear", price: 1950, original: 3900, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · easy slip-on", image: "/products/chunky-chelsea-boots-black.jpg", imageAlt: "Black genuine leather chunky Chelsea boots with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgdgVshkyLz/" },
@@ -31,11 +20,36 @@ const products: Product[] = [
   { id: "cropped-henley-olive-grey", name: "Cropped Henley · Olive Grey", category: "Essentials", price: 349, original: 698, sizes: "S–XXL", note: "Long sleeves · V-neck · straight cut", image: "/products/cropped-henley-olive-grey.jpg", imageAlt: "Olive Grey long-sleeve cropped Henley with a V-neck", instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DguNvN6tvaC/" },
   { id: "hoodie-black-dec-2026", name: "Premium Minimal Hoodie · Black", category: "Essentials", price: 590, original: 1180, sizes: "S–XXL", note: "Minimal design · relaxed fit · everyday comfort", image: "/products/minimal-hoodie-black.jpg", imageAlt: "Black premium minimal hoodie from Instagram", instagramPostUrl: "https://www.instagram.com/p/DgaC0Grkg6M/" },
   { id: "hoodie-white-dec-2026", name: "Premium Minimal Hoodie · White", category: "Essentials", price: 590, original: 1180, sizes: "S–XXL", note: "Minimal design · relaxed fit · everyday comfort", image: "/products/minimal-hoodie-white.jpg", imageAlt: "White premium minimal hoodie from Instagram", instagramPostUrl: "https://www.instagram.com/p/DgZ2QoHkqli/" },
-  { id: "lacoste-jeans-ash", name: "Lacoste Denim Jeans · Light Grey / Ash", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-ash.jpg", imageAlt: "Back pocket and waistband of the light grey / ash Lacoste denim jeans", instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrPIwIkjF0/" },
-  { id: "lacoste-jeans-black", name: "Lacoste Denim Jeans · Black", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-black.jpg", imageAlt: "Back pocket and waistband of the black Lacoste denim jeans", instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNfqLErBU/" },
-  { id: "lacoste-jeans-light-blue", name: "Lacoste Denim Jeans · Light Blue", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-light-blue.jpg", imageAlt: "Back pocket and waistband of the light blue Lacoste denim jeans", instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNZXmkvSI/" },
-  { id: "lacoste-jeans-medium-blue", name: "Lacoste Denim Jeans · Medium Blue", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-medium-blue.jpg", imageAlt: "Back pocket and waistband of the medium blue Lacoste denim jeans", instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNUG4En10/" },
-  { id: "lacoste-jeans-off-white", name: "Lacoste Denim Jeans · Off-white", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-off-white.jpg", imageAlt: "Back pocket and waistband of the off-white Lacoste denim jeans", instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNNN6El4h/" },
+  { id: "lacoste-jeans-ash", name: "Lacoste Denim Jeans · Light Grey / Ash", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-ash-front.jpg", imageAlt: "Full front view of the light grey / ash Lacoste denim jeans",
+    detailPhotos: [
+      { label: "Pocket detail", src: "/products/lacoste-jeans-ash.jpg", alt: "Back pocket and waistband of the light grey / ash Lacoste denim jeans" },
+      { label: "Zipper detail", src: "/products/lacoste-jeans-ash-zipper.jpg", alt: "Open zipper and button of the light grey / ash Lacoste denim jeans" },
+    ],
+    instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrPIwIkjF0/" },
+  { id: "lacoste-jeans-black", name: "Lacoste Denim Jeans · Black", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-black-front.jpg", imageAlt: "Full front view of the black Lacoste denim jeans",
+    detailPhotos: [
+      { label: "Pocket detail", src: "/products/lacoste-jeans-black.jpg", alt: "Back pocket and waistband of the black Lacoste denim jeans" },
+      { label: "Zipper detail", src: "/products/lacoste-jeans-black-zipper.jpg", alt: "Open zipper and button of the black Lacoste denim jeans" },
+    ],
+    instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNfqLErBU/" },
+  { id: "lacoste-jeans-light-blue", name: "Lacoste Denim Jeans · Light Blue", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-light-blue-front.jpg", imageAlt: "Full front view of the light blue Lacoste denim jeans",
+    detailPhotos: [
+      { label: "Pocket detail", src: "/products/lacoste-jeans-light-blue.jpg", alt: "Back pocket and waistband of the light blue Lacoste denim jeans" },
+      { label: "Zipper detail", src: "/products/lacoste-jeans-light-blue-zipper.jpg", alt: "Open zipper and button of the light blue Lacoste denim jeans" },
+    ],
+    instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNZXmkvSI/" },
+  { id: "lacoste-jeans-medium-blue", name: "Lacoste Denim Jeans · Medium Blue", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-medium-blue-front.jpg", imageAlt: "Full front view of the medium blue Lacoste denim jeans",
+    detailPhotos: [
+      { label: "Pocket detail", src: "/products/lacoste-jeans-medium-blue.jpg", alt: "Back pocket and waistband of the medium blue Lacoste denim jeans" },
+      { label: "Zipper detail", src: "/products/lacoste-jeans-medium-blue-zipper.jpg", alt: "Open zipper and button of the medium blue Lacoste denim jeans" },
+    ],
+    instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNUG4En10/" },
+  { id: "lacoste-jeans-off-white", name: "Lacoste Denim Jeans · Off-white", category: "Denim", price: 449, original: 898, sizes: "30–38", note: "Export leftover denim", image: "/products/lacoste-jeans-off-white-front.jpg", imageAlt: "Full front view of the off-white Lacoste denim jeans",
+    detailPhotos: [
+      { label: "Pocket detail", src: "/products/lacoste-jeans-off-white.jpg", alt: "Back pocket and waistband of the off-white Lacoste denim jeans" },
+      { label: "Front detail", src: "/products/lacoste-jeans-off-white-front-detail.jpg", alt: "Front pocket and button of the off-white Lacoste denim jeans" },
+    ],
+    instagramPostUrl: "https://www.instagram.com/turquoise.official.bd/p/DgrNNN6El4h/" },
   { id: "jeans-grey-dec-2026", name: "Straight-leg Jeans · Grey", category: "Denim", price: 799, original: 1598, sizes: "30–38", note: "Grey straight-leg denim", image: "/products/straight-jeans-grey.jpg", imageAlt: "Grey straight-leg jeans from Instagram", instagramPostUrl: "https://www.instagram.com/p/DgVg0QIkiFc/" },
   { id: "redtape-sports-white-grey-dec-2026", name: "REDTAPE Sports Shoes · White / Grey", category: "Footwear", price: 1299, original: 2598, sizes: "40–44", note: "Running, walking & sports · comfort-focused fit", image: "/products/redtape-sports-white-grey.jpg", imageAlt: "White and grey REDTAPE sports shoes from Instagram", instagramPostUrl: "https://www.instagram.com/p/DgUmhKLo8xF/" },
   { id: "sports-navy", name: "REDTAPE Sports Shoes · Navy", category: "Footwear", price: 1299, original: 2598, sizes: "40–44", note: "Running, walking & sports", image: "/products/ig-sports.jpg", imageAlt: "Navy REDTAPE sports shoes", instagramPostUrl: "https://www.instagram.com/p/DgUeIZZo2VP/" },
@@ -60,14 +74,20 @@ const products: Product[] = [
   { id: "single-sole-two", name: "Single-sole Casual Shoes · Style 2", category: "Footwear", price: 249, original: 498, sizes: "40–45", note: "Casual style for men & women", image: "/products/ig-single-sole.jpg", imageAlt: "Single-sole casual shoe style two", instagramPostUrl: "https://www.instagram.com/p/DgUuUsTo7cH/" },
 ];
 
-const categories = ["All", "Footwear", "Denim", "Essentials", "Premium footwear"];
-const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
-const sizeOptions = (product: Product) => {
-  if (product.category === "Essentials") return ["S", "M", "L", "XL", "XXL"];
-  if (product.category === "Denim") return ["30", "32", "34", "36", "38"];
-  const range = product.sizes.match(/^(\d+)[–-](\d+)$/);
-  return range ? Array.from({ length: Number(range[2]) - Number(range[1]) + 1 }, (_, index) => String(Number(range[1]) + index)) : [];
-};
+const categories = ["All", "Tops", "Bottoms", "Footwear"] as const;
+const colourGroups = [
+  ["cropped-henley-black", "cropped-henley-off-white", "cropped-henley-maroon", "cropped-henley-olive-grey"],
+  ["hoodie-black-dec-2026", "hoodie-white-dec-2026"],
+  ["lacoste-jeans-ash", "lacoste-jeans-black", "lacoste-jeans-light-blue", "lacoste-jeans-medium-blue", "lacoste-jeans-off-white"],
+  ["jeans-washed-black", "jeans-black", "jeans-white", "jeans-light-blue"],
+  ["henley-maroon", "henley-chocolate", "henley-black"],
+];
+
+type CartLine = { product: Product; size: string; quantity: number };
+
+function cartKey(product: Product, size: string) {
+  return product.id + ":" + size;
+}
 
 function ChevronUp() {
   return <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none"><path d="m3.5 10 4.5-4 4.5 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>;
@@ -173,49 +193,25 @@ function BowlAtmosphere() {
 }
 
 export default function Home() {
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [selectedSizes, setSelectedSizes] = useState<Record<string, string>>({});
+  const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>("All");
+  const [cart, setCart] = useState<Record<string, CartLine>>({});
+  const [pickedProduct, setPickedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [offerOpen, setOfferOpen] = useState(false);
-  const offerCloseRef = useRef<HTMLButtonElement>(null);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", deliveryZone: "", payment: "Cash on Delivery" });
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [suggestion, setSuggestion] = useState({ product: "", details: "", method: "email", contact: "" });
   const [suggestionHref, setSuggestionHref] = useState("");
 
-  useEffect(() => {
-    const dismissed = window.sessionStorage.getItem("turquoise-offer-dismissed");
-    if (!dismissed) setOfferOpen(true);
-  }, []);
-
-  function closeOffer() {
-    window.sessionStorage.setItem("turquoise-offer-dismissed", "1");
-    setOfferOpen(false);
-  }
-
-  useEffect(() => {
-    if (!offerOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    offerCloseRef.current?.focus();
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeOffer();
-    };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [offerOpen]);
-
-  const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter((product) => product.category === activeCategory), [activeCategory]);
-  const cartItems = products.filter((product) => cart[product.id]);
-  const cartQuantity = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0);
-  const subtotal = cartItems.reduce((sum, product) => sum + (product.price || 0) * cart[product.id], 0);
+  const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter((product) => storefrontCategory[product.category] === activeCategory), [activeCategory]);
+  const cartItems = Object.entries(cart);
+  const cartQuantity = cartItems.reduce((sum, [, line]) => sum + line.quantity, 0);
+  const subtotal = cartItems.reduce((sum, [, { product, quantity }]) => sum + (product.price || 0) * quantity, 0);
+  const colourGroup = colourGroups.find((group) => pickedProduct && group.includes(pickedProduct.id));
+  const colourVariants = colourGroup ? products.filter((product) => colourGroup.includes(product.id)) : [];
   const cardTotal = Math.round(subtotal * 0.95);
   const delivery = customer.deliveryZone === "Inside Dhaka" ? deliveryRates.insideDhaka : deliveryRates.outsideDhaka;
   const total = (customer.payment === "Visa card" ? cardTotal : subtotal) + (customer.deliveryZone ? delivery : 0);
@@ -225,24 +221,35 @@ export default function Home() {
   if (!customer.phone.trim()) orderRequirements.push("enter your phone number");
   if (!customer.address.trim()) orderRequirements.push("enter your delivery address");
   if (!customer.deliveryZone) orderRequirements.push("choose your delivery area");
-  if (cartItems.length && cartItems.some((product) => !selectedSizes[product.id])) orderRequirements.push("choose a size for every item");
   const canCopyOrder = orderRequirements.length === 0;
 
-  function add(id: string) {
-    setCart((current) => ({ ...current, [id]: (current[id] || 0) + 1 }));
+  function add(product: Product, size: string) {
+    const key = cartKey(product, size);
+    setCart((current) => ({ ...current, [key]: { product, size, quantity: (current[key]?.quantity ?? 0) + 1 } }));
+    setPickedProduct(null);
+    setCartOpen(true);
   }
 
-  function change(id: string, amount: number) {
+  function change(key: string, amount: number) {
     setCart((current) => {
-      const next = { ...current, [id]: (current[id] || 0) + amount };
-      if (next[id] <= 0) delete next[id];
+      const line = current[key];
+      if (!line) return current;
+      const quantity = line.quantity + amount;
+      const next = { ...current };
+      if (quantity > 0) next[key] = { ...line, quantity };
+      else delete next[key];
       return next;
     });
   }
 
+  function resetCopyStatus() {
+    setCopied(false);
+    setCopyFailed(false);
+  }
+
   const orderText = [
     "Hello TURQUOISE! I'd like to place an order:",
-    ...cartItems.map((product) => `• ${product.name} | Size: ${selectedSizes[product.id] || "Not selected"} | Qty: ${cart[product.id]} | ${money((product.price || 0) * cart[product.id])}`),
+    ...cartItems.map(([, { product, size, quantity }]) => `• ${product.name} | Size: ${size} | Qty: ${quantity} | ${money((product.price || 0) * quantity)}`),
     `Subtotal: ${money(subtotal)}`,
     customer.deliveryZone ? `Delivery (${customer.deliveryZone}): ${money(delivery)}` : "Delivery area: To be confirmed",
     `Payment method: ${customer.payment}${customer.payment === "Visa card" ? ` (5% discount: -${money(subtotal - cardTotal)}; arrange payment with Turquoise)` : customer.payment === "bKash" || customer.payment === "Nagad" ? " (arrange payment with Turquoise)" : ""}`,
@@ -253,7 +260,10 @@ export default function Home() {
     "Please confirm availability and the final delivery charge.",
   ].join("\n");
 
-  async function copyOrder() {
+  async function copyOrder(event: MouseEvent<HTMLButtonElement>) {
+    if (!canCopyOrder || copying) return;
+    const dialog = event.currentTarget.closest("dialog");
+    setCopying(true);
     let success = false;
     try {
       if (navigator.clipboard?.writeText) {
@@ -262,14 +272,14 @@ export default function Home() {
       }
     } catch { /* Try the browser's selection-based copy fallback below. */ }
 
-    if (!success) {
+    if (!success && dialog?.open) {
       const helper = document.createElement("textarea");
       helper.value = orderText;
       helper.setAttribute("readonly", "");
       helper.style.position = "fixed";
       helper.style.opacity = "0";
       helper.style.pointerEvents = "none";
-      document.body.appendChild(helper);
+      dialog.appendChild(helper);
       helper.select();
       helper.setSelectionRange(0, helper.value.length);
       try { success = document.execCommand("copy"); } catch { success = false; }
@@ -278,6 +288,8 @@ export default function Home() {
 
     setCopied(success);
     setCopyFailed(!success);
+    setCopying(false);
+    if (success && dialog?.open) window.open(instagramChat, "_blank", "noopener,noreferrer");
   }
 
   function prepareSuggestion(event: FormEvent<HTMLFormElement>) {
@@ -305,22 +317,6 @@ export default function Home() {
   return (
     <main>
       <BowlAtmosphere />
-      {offerOpen && <div className="offer-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) closeOffer(); }} onKeyDown={(event) => {
-        if (event.key !== "Tab") return;
-        const focusable = event.currentTarget.querySelectorAll<HTMLElement>("button:not([disabled])");
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }}>
-        <section className="offer-modal" role="dialog" aria-modal="true" aria-labelledby="offer-title" aria-describedby="offer-description">
-          <button ref={offerCloseRef} className="offer-close" onClick={closeOffer} aria-label="Close offer">×</button>
-          <p className="offer-kicker"><span aria-hidden="true">✳</span> A LITTLE TURQUOISE EXTRA</p>
-          <h2 id="offer-title">Flat <span>50% OFF</span></h2>
-          <p id="offer-description">Everything in the collection is half price.</p>
-          <button className="offer-enter" onClick={closeOffer}>Enter TURQUOISE <span aria-hidden="true">↗</span></button>
-        </section>
-      </div>}
       <header className="site-header">
         <a className="wordmark" href="#home" aria-label="Turquoise home"><Image className="wordmark-mark" src="/turquoise-logo.jpg" alt="" width={34} height={34} /><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={128} height={20} unoptimized /><sup>®</sup></a>
         <nav className="header-nav" aria-label="Primary navigation">
@@ -398,23 +394,29 @@ export default function Home() {
 
       <section className="trust-section" aria-label="Turquoise shopping details">
         <p className="trust-label" data-reveal>A little more ease, with every order.</p>
-        <div className="trust-marquee" data-reveal><div className="trust-track">{Array.from({ length: 4 }, (_, row) => <div className="trust-group" key={row} aria-hidden={row > 0}>{["50% OFF EVERYTHING", "CASH ON DELIVERY", "7-DAY EXCHANGE", "DELIVERY ACROSS BANGLADESH"].map((item) => <span className="trust-wordmark" key={`${row}-${item}`}>{item}<i>·</i></span>)}</div>)}</div></div>
+        <div className="trust-marquee" data-reveal><div className="trust-track">{Array.from({ length: 4 }, (_, row) => <div className="trust-group" key={row} aria-hidden={row > 0}>{["CASH ON DELIVERY", "7-DAY EXCHANGE", "DELIVERY ACROSS BANGLADESH"].map((item) => <span className="trust-wordmark" key={`${row}-${item}`}>{item}<i>·</i></span>)}</div>)}</div></div>
       </section>
 
       <section className="collection section" id="collection">
+        <p className="collection-offer">50% off sitewide</p>
         <div className="section-heading" data-reveal><div><p className="eyebrow">CURATED FOR YOUR EVERYDAY</p><h2>Find your <span className="serif-italic">fit.</span></h2></div><p>Explore the styles currently available at Turquoise.</p></div>
-        <div className="filters" aria-label="Filter products" data-reveal>{categories.map((category) => <button key={category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
-        <p className="fit-help" data-reveal>Size ranges are shown on each style. Need help choosing a fit? <a href={instagramInbox} target="_blank" rel="noreferrer">Ask us on Instagram ↗</a></p>
+        <div className="filters" aria-label="Filter products" data-reveal>{categories.map((category) => <button key={category} aria-pressed={activeCategory === category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
+        <p className="fit-help" data-reveal>Need help choosing a fit? <a href={instagramChat} target="_blank" rel="noreferrer">Ask us on Instagram ↗</a></p>
         <div className="product-grid">
           {visibleProducts.map((product) => <article className={`product-card${product.id.startsWith("chunky-") ? " product-card-featured-footwear" : ""}`} data-reveal key={product.id}>
-            <div className="product-art"><Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo"/>{product.price && product.original && <span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% OFF</span>}</div>
-            <div className="product-info"><div><p className="product-category">{product.category}</p><h3>{product.name}</h3><p className="sizes">Sizes: {product.sizes}</p></div><div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <del>{money(product.original)}</del>}</> : <strong>Ask for price</strong>}</div></div>
-            <p className="product-note">{product.note}</p>
-            {product.instagramPostUrl && <a className="instagram-product-link" href={product.instagramPostUrl} target="_blank" rel="noreferrer">See product post & photos on Instagram ↗</a>}
-            {product.price ? <button className="add-button" onClick={() => { add(product.id); setCartOpen(true); }}>Add to bag <span aria-hidden="true">＋</span></button> : <a className="add-button" href={instagramInbox} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
+            <button className="product-art" type="button" aria-haspopup="dialog" onClick={() => setPickedProduct(product)} aria-label={"View " + product.name}>
+              <Image src={product.image} alt={product.imageAlt} fill sizes="(max-width: 560px) 45vw, (max-width: 900px) 40vw, 24vw" className="product-photo" />
+            </button>
+            <div className="product-info">
+              <p className="product-category">{storefrontCategory[product.category]}{product.category === "Premium footwear" && <span className="premium-tag">Premium</span>}</p>
+              <h3>{product.name}</h3>
+              <div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <><del>{money(product.original)}</del><span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% off</span></>}</> : <strong>Ask for price</strong>}</div>
+            </div>
+            <p className="sizes">Sizes: {product.sizes}</p>
+            {product.price ? <button className="add-button" type="button" aria-haspopup="dialog" onClick={() => setPickedProduct(product)}>Choose size <span aria-hidden="true">↗</span></button> : <a className="add-button" href={instagramChat} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
           </article>)}
         </div>
-        <p className="catalog-note" data-reveal>Each colour and style has its own card. Links open the product post and its photo carousel where available. Sizes and stock are confirmed by the Turquoise team before your order is final. Message us for more photos or fit help.</p>
+        <p className="catalog-note" data-reveal>Turquoise confirms stock and sizing on Instagram before your order is final.</p>
       </section>
 
       <section className="suggestions-section section" id="suggestions" aria-labelledby="suggestions-title">
@@ -457,7 +459,7 @@ export default function Home() {
 
       <section className="exchange-section" id="exchange">
         <div data-reveal><p className="eyebrow">A BETTER FIT, WITHOUT THE FUSS</p><h2>7-day<br /><span className="serif-italic">exchange.</span></h2></div>
-        <div className="exchange-detail" data-reveal><span className="exchange-number">07</span><p>Message Turquoise on Instagram with your order details within 7 days of receiving your item. The team will confirm the item-condition requirements and next steps. Turquoise covers both delivery charges for an exchange.</p><a href={instagramInbox} target="_blank" rel="noreferrer" className="text-link">Ask about an exchange <span aria-hidden="true">↗</span></a></div>
+        <div className="exchange-detail" data-reveal><span className="exchange-number">07</span><p>Message Turquoise on Instagram with your order details within 7 days of receiving your item. The team will confirm the item-condition requirements and next steps. Turquoise covers both delivery charges for an exchange.</p><a href={instagramChat} target="_blank" rel="noreferrer" className="text-link">Ask about an exchange <span aria-hidden="true">↗</span></a></div>
       </section>
 
       <section className="faq-section section" id="faq">
@@ -475,36 +477,54 @@ export default function Home() {
         <div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
       </footer>
 
-      {cartOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCartOpen(false); }}>
-        <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title">
-          <div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2 id="bag-title">Your bag <span>({cartQuantity})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
-          {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">{cartItems.map((product) => <div className="bag-line" key={product.id}>
-            <div><b>{product.name}</b><small>{product.note} · Available sizes: {product.sizes}</small><select aria-label={`Choose size for ${product.name}`} value={selectedSizes[product.id] || ""} onChange={(event) => setSelectedSizes({ ...selectedSizes, [product.id]: event.target.value })}><option value="">Choose size</option>{sizeOptions(product).map((size) => <option key={size}>{size}</option>)}</select><strong>{money(product.price || 0)}</strong></div>
-            <div className="quantity"><button onClick={() => change(product.id, -1)} aria-label={`Remove one ${product.name}`}>−</button><span>{cart[product.id]}</span><button onClick={() => change(product.id, 1)} aria-label={`Add one ${product.name}`}>＋</button></div>
-          </div>)}</div>}
-          <div className="drawer-total"><div><span>Subtotal</span><b>{money(subtotal)}</b></div><small>Choose a size for every item. Turquoise confirms stock and the final total in Instagram before your order is final. No payment is taken here.</small><button className="button-primary full" disabled={!cartItems.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Prepare order details <span aria-hidden="true">↗</span></button></div>
-        </aside>
-      </div>}
+      {pickedProduct && <ProductPicker
+        initialProduct={pickedProduct}
+        variants={colourVariants}
+        chatUrl={instagramChat}
+        onClose={() => setPickedProduct(null)}
+        onAdd={add}
+      />}
 
-      {checkoutOpen && <div className="overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setCheckoutOpen(false); }}>
-        <section className="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      {cartOpen && <ShopDialog titleId="bag-title" className="shop-bag" onClose={() => setCartOpen(false)}>
+        <aside className="drawer">
+          <div className="drawer-head"><div><p className="eyebrow">YOUR SELECTION</p><h2 id="bag-title">Your bag <span>({cartQuantity})</span></h2></div><button className="close-button" onClick={() => setCartOpen(false)} aria-label="Close shopping bag">×</button></div>
+          {cartItems.length === 0 ? <p className="empty-bag">Your bag is waiting for something good.</p> : <div className="bag-lines">
+            {cartItems.map(([key, { product, size, quantity }]) => <div className="bag-line" key={key}>
+              <Image src={product.image} alt="" width={58} height={58} />
+              <div className="bag-product"><b>{product.name}</b><small>Size {size}</small><strong>{money((product.price || 0) * quantity)}</strong></div>
+              <div className="quantity"><button type="button" onClick={() => change(key, -1)} aria-label={"Remove one " + product.name + ", size " + size}>−</button><span>{quantity}</span><button type="button" onClick={() => change(key, 1)} aria-label={"Add one " + product.name + ", size " + size}>＋</button></div>
+            </div>)}
+          </div>}
+          <div className="drawer-total">
+            <div><span>Subtotal</span><b>{money(subtotal)}</b></div>
+            <small>Turquoise confirms your order and final total on Instagram.</small>
+            <button className="button-primary full" disabled={!cartItems.length} onClick={() => { resetCopyStatus(); setCartOpen(false); setCheckoutOpen(true); }}>Continue to order <span aria-hidden="true">↗</span></button>
+          </div>
+        </aside>
+      </ShopDialog>}
+
+      {checkoutOpen && <ShopDialog titleId="checkout-title" className="checkout-modal" onClose={() => setCheckoutOpen(false)}>
           <div className="drawer-head"><div><p className="eyebrow">ALMOST YOURS</p><h2 id="checkout-title">Order details</h2></div><button className="close-button" onClick={() => setCheckoutOpen(false)} aria-label="Close order details">×</button></div>
-          <div className="form-grid">
+          <p className="checkout-intro">Turquoise confirms orders on Instagram. Enter your details to get a summary ready to paste into the chat.</p>
+          <fieldset className="form-grid" disabled={copying} onChange={resetCopyStatus}>
             <label>Full name<input value={customer.name} onChange={(event) => setCustomer({ ...customer, name: event.target.value })} placeholder="Your name" autoComplete="name" /></label>
             <label>Phone number<input value={customer.phone} onChange={(event) => setCustomer({ ...customer, phone: event.target.value })} placeholder="01XXXXXXXXX" inputMode="tel" autoComplete="tel" /></label>
             <label className="wide">Full delivery address<input value={customer.address} onChange={(event) => setCustomer({ ...customer, address: event.target.value })} placeholder="House, road, area, district" autoComplete="street-address" /></label>
-            <label className="wide">Delivery area<select value={customer.deliveryZone} onChange={(event) => setCustomer({ ...customer, deliveryZone: event.target.value })}><option value="">Choose delivery area</option><option>Inside Dhaka</option><option>Outside Dhaka</option></select></label>
+            <label className="wide">Delivery area<select value={customer.deliveryZone} onChange={(event) => setCustomer({ ...customer, deliveryZone: event.target.value })}><option value="">Choose delivery area</option><option>Inside Dhaka</option><option>Outside Dhaka</option></select><small className="payment-helper">{money(deliveryRates.insideDhaka)} inside Dhaka · {money(deliveryRates.outsideDhaka)} outside Dhaka</small></label>
             <label className="wide">Payment method<select value={customer.payment} onChange={(event) => setCustomer({ ...customer, payment: event.target.value })}><option>Cash on Delivery</option><option>bKash</option><option>Nagad</option><option>Visa card</option></select><small className="payment-helper">{customer.payment === "Cash on Delivery" ? "Pay the courier when your order arrives." : customer.payment === "Visa card" ? "Wait for Turquoise to confirm your order and share payment instructions in Instagram. Your order receives an extra 5% discount." : "Wait for Turquoise to confirm your order and share payment instructions in Instagram. No payment is taken on this website."}</small></label>
-          </div>
+          </fieldset>
           <div className="checkout-summary"><div><span>Items subtotal</span><b>{money(subtotal)}</b></div>{customer.payment === "Visa card" && <div><span>Extra 5% Visa discount</span><b>−{money(subtotal - cardTotal)}</b></div>}<div><span>Estimated delivery</span><b>{customer.deliveryZone ? money(delivery) : "Choose area"}</b></div><div className="grand-total"><span>Estimated total</span><b>{customer.deliveryZone ? money(total) : "—"}</b></div></div>
-          <div className="order-steps" aria-label="What happens next"><strong>What happens next</strong><ol><li>Copy these order details.</li><li>Send them to Turquoise on Instagram.</li><li>Wait for size, stock, delivery, and total confirmation before paying.</li></ol></div>
-          <p className="checkout-disclaimer">This page prepares your order request; it does not submit an order or take payment. The team will confirm your details in Instagram.</p>
-          <button className="button-primary full" disabled={!canCopyOrder} onClick={copyOrder}>{copied ? "Order details copied ✓" : "Copy order details"}</button>
-          <p className={`copy-status${copyFailed ? " is-error" : ""}`} role={copyFailed ? "alert" : "status"} aria-live="polite">{copyFailed ? "Your browser blocked copying. Select the order details below, then copy them." : copied ? "Copied. Send the details to Turquoise on Instagram." : canCopyOrder ? "Your order details are ready to copy." : `To enable copying, ${orderRequirements.join(", ")}.`}</p>
-          {copyFailed && <label className="manual-copy">Order details for manual copying<textarea value={orderText} readOnly onFocus={(event) => event.currentTarget.select()} /></label>}
-          <a className="social-order" href={instagram} target="_blank" rel="noreferrer">Then message Turquoise on Instagram ↗</a>
-        </section>
-      </div>}
+          <button className="button-primary full" disabled={!canCopyOrder || copying} onClick={copyOrder}>{copying ? "Copying order…" : "Copy order and open Instagram"} <span aria-hidden="true">↗</span></button>
+          <p className={copyFailed ? "copy-status is-error" : "copy-status"} role={copyFailed ? "alert" : "status"}>
+            {copyFailed ? "Copy the details below, then open Instagram to send them." : copied ? "Order copied. Paste it into the Instagram chat and send it to Turquoise." : canCopyOrder ? "Paste the copied summary into the chat and send it to Turquoise." : "To prepare your order, " + orderRequirements.join(", ") + "."}
+          </p>
+          {copyFailed && <label className="manual-copy">Order details<textarea value={orderText} readOnly onFocus={(event) => event.currentTarget.select()} /></label>}
+          {(copied || copyFailed) && <div className="order-links">
+            <a className="social-order" href={instagramChat} target="_blank" rel="noreferrer">Open Instagram chat ↗</a>
+            <a href={instagram} target="_blank" rel="noreferrer">Open profile on desktop ↗</a>
+          </div>}
+          <button className="checkout-back" type="button" disabled={copying} onClick={() => { setCheckoutOpen(false); setCartOpen(true); }}>Back to bag</button>
+      </ShopDialog>}
     </main>
   );
 }
