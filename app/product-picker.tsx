@@ -11,6 +11,7 @@ export const storefrontCategory = {
   Denim: "Bottoms",
   Footwear: "Footwear",
   "Premium footwear": "Footwear",
+  Accessories: "Accessories",
 } as const;
 
 export type Product = {
@@ -20,6 +21,7 @@ export type Product = {
   price?: number;
   original?: number;
   sizes: string;
+  sizeOptions?: readonly string[];
   note: string;
   image: string;
   imageAlt: string;
@@ -30,6 +32,7 @@ export type Product = {
 export const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
 
 function sizeOptions(product: Product) {
+  if (product.sizeOptions) return product.sizeOptions;
   if (product.category === "Essentials") return ["S", "M", "L", "XL", "XXL"];
   if (product.category === "Denim") return ["30", "32", "34", "36", "38"];
   const range = product.sizes.match(/^(\d+)[–-](\d+)$/);
@@ -49,11 +52,19 @@ const swatches: Record<string, string> = {
   "Olive Grey": "#777569",
   Maroon: "#7a293d",
   Chocolate: "#4a332c",
+  Beige: "#d8bb92",
+  Brown: "#4c3028",
+  Charcoal: "#4b4b51",
+  Navy: "#18243e",
+  "Light Grey": "#a3a5a8",
+  "Rust Brown": "#913e16",
+  "Royal Blue": "#2444ad",
 };
 
 const fitTip: Record<string, string> = {
   Denim: "Compare the waist size with a pair of jeans that fits you well.",
   Essentials: "Start with your usual top size. Ask us for garment measurements if you’re between sizes.",
+  Accessories: "Ask us for belt measurements if you’re unsure about the fit.",
 };
 
 const productColour = (product: Product) => product.name.split(" · ")[1];
@@ -80,6 +91,7 @@ export function ProductPicker({
   ];
   const photo = photos[view];
   const options = sizeOptions(product);
+  const selectedSize = options.length === 1 ? options[0] : size;
 
   return (
     <ShopDialog titleId="product-picker-title" className="product-picker" onClose={onClose}>
@@ -131,17 +143,17 @@ export function ProductPicker({
             </div>
           </div>}
           <div className="picker-field" role="group" aria-label="Size">
-            <p>Size <strong>{size || product.sizes}</strong></p>
-            <div className="picker-sizes">
-              {options.map((option) => <button key={option} type="button" aria-pressed={size === option} onClick={() => setSize(option)}>{option}</button>)}
-            </div>
+            <p>Size <strong>{selectedSize || product.sizes}</strong></p>
+            {options.length > 1 && <div className="picker-sizes">
+              {options.map((option) => <button key={option} type="button" aria-pressed={selectedSize === option} onClick={() => setSize(option)}>{option}</button>)}
+            </div>}
           </div>
           <details className="picker-fit">
             <summary>Size guide</summary>
             <p>{fitTip[product.category] ?? "Compare your usual shoe size with the available sizes above."} <a href={chatUrl} target="_blank" rel="noreferrer">Ask about fit on Instagram</a>.</p>
           </details>
-          <button className="button-primary picker-add" type="button" disabled={!size || !product.price} onClick={() => onAdd(product, size)}>
-            {size ? "Add to bag" : "Select a size to add"}
+          <button className="button-primary picker-add" type="button" disabled={!selectedSize || !product.price} onClick={() => onAdd(product, selectedSize)}>
+            {selectedSize ? "Add to bag" : "Select a size to add"}
           </button>
           {product.instagramPostUrl && <a className="picker-instagram" href={product.instagramPostUrl} target="_blank" rel="noreferrer">View product post on Instagram ↗</a>}
         </div>

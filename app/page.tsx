@@ -9,7 +9,55 @@ const instagram = "https://www.instagram.com/turquoise.official.bd/";
 const whatsappBusinessNumber = "8801815699554";
 const instagramChat = "https://ig.me/m/turquoise.official.bd";
 const deliveryRates = { insideDhaka: 70, outsideDhaka: 120 };
+
+const belts: Product[] = [
+  { id: "woven-belt-black", colour: "Black", post: "DgxNJycEmK2" },
+  { id: "woven-belt-beige", colour: "Beige", post: "DgxNTJGknaa" },
+  { id: "woven-belt-brown", colour: "Brown", post: "DgxOYkNEsEm" },
+].map(({ id, colour, post }) => ({
+  id,
+  name: `Woven Stretch Belt · ${colour}`,
+  category: "Accessories",
+  price: 249,
+  original: 498,
+  sizes: "Free Size",
+  sizeOptions: ["Free Size"],
+  note: "Washable elastic weave · silver-tone buckle",
+  image: `/products/${id}.jpg`,
+  imageAlt: `${colour} woven stretch belt with a silver-tone buckle`,
+  detailPhotos: [
+    { label: "Buckle", src: `/products/${id}-buckle.jpg`, alt: `Buckle and strap ends of the ${colour.toLowerCase()} woven belt` },
+    { label: "Weave", src: `/products/${id}-weave.jpg`, alt: `Close-up of the ${colour.toLowerCase()} belt’s woven strap` },
+    { label: "On model", src: `/products/${id}-on-model.jpg`, alt: `Model wearing the ${colour.toLowerCase()} woven belt` },
+  ],
+  instagramPostUrl: `${instagram}p/${post}/`,
+}));
+
+const turtlenecks: Product[] = [
+  { id: "turtleneck-black", colour: "Black" },
+  { id: "turtleneck-white", colour: "White" },
+  { id: "turtleneck-charcoal", colour: "Charcoal" },
+  { id: "turtleneck-navy", colour: "Navy" },
+  { id: "turtleneck-light-grey", colour: "Light Grey" },
+  { id: "turtleneck-rust-brown", colour: "Rust Brown" },
+  { id: "turtleneck-royal-blue", colour: "Royal Blue" },
+].map(({ id, colour }) => ({
+  id,
+  name: `Premium Turtleneck T-shirt · ${colour}`,
+  category: "Essentials",
+  price: 199,
+  original: 398,
+  sizes: "S–XL",
+  sizeOptions: ["S", "M", "L", "XL"],
+  note: "Soft fabric · long sleeves",
+  image: `/products/${id}.jpg`,
+  imageAlt: `${colour} long-sleeve turtleneck T-shirt`,
+  instagramPostUrl: `${instagram}p/DgxUtsMEjQh/`,
+}));
+
 const products: Product[] = [
+  ...belts,
+  ...turtlenecks,
   { id: "chunky-chelsea-boots-black-dec-2026", name: "Chunky Chelsea Boots · Black", category: "Premium footwear", price: 1950, original: 3900, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · easy slip-on", image: "/products/chunky-chelsea-boots-black.jpg", imageAlt: "Black genuine leather chunky Chelsea boots with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgdgVshkyLz/" },
   { id: "chunky-leather-loafers-black-dec-2026", name: "Chunky Leather Loafers · Black", category: "Premium footwear", price: 1690, original: 3380, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · smart-casual to formal", image: "/products/chunky-leather-loafers-black.jpg", imageAlt: "Black genuine leather chunky loafers with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgcW2pXkrif/" },
   { id: "italian-cuban-chelsea-1", name: "Italian-Cuban Chelsea Boots · Style 1", category: "Footwear", price: 2190, original: 4380, sizes: "40–44", note: "Genuine leather · Italian Cuban-inspired design · 1-year guarantee", image: "/products/italian-cuban-boot-1.jpg", imageAlt: "Italian-Cuban Chelsea boot from Instagram", instagramPostUrl: "https://www.instagram.com/p/DgaJD0pkgQQ/" },
@@ -74,8 +122,10 @@ const products: Product[] = [
   { id: "single-sole-two", name: "Single-sole Casual Shoes · Style 2", category: "Footwear", price: 249, original: 498, sizes: "40–45", note: "Casual style for men & women", image: "/products/ig-single-sole.jpg", imageAlt: "Single-sole casual shoe style two", instagramPostUrl: "https://www.instagram.com/p/DgUuUsTo7cH/" },
 ];
 
-const categories = ["All", "Tops", "Bottoms", "Footwear"] as const;
+const categories = ["All", "Tops", "Bottoms", "Footwear", "Accessories"] as const;
 const colourGroups = [
+  belts.map(({ id }) => id),
+  turtlenecks.map(({ id }) => id),
   ["cropped-henley-black", "cropped-henley-off-white", "cropped-henley-maroon", "cropped-henley-olive-grey"],
   ["hoodie-black-dec-2026", "hoodie-white-dec-2026"],
   ["lacoste-jeans-ash", "lacoste-jeans-black", "lacoste-jeans-light-blue", "lacoste-jeans-medium-blue", "lacoste-jeans-off-white"],
@@ -412,8 +462,8 @@ export default function Home() {
               <h3>{product.name}</h3>
               <div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <><del>{money(product.original)}</del><span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% off</span></>}</> : <strong>Ask for price</strong>}</div>
             </div>
-            <p className="sizes">Sizes: {product.sizes}</p>
-            {product.price ? <button className="add-button" type="button" aria-haspopup="dialog" onClick={() => setPickedProduct(product)}>Choose size <span aria-hidden="true">↗</span></button> : <a className="add-button" href={instagramChat} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
+            <p className="sizes">{product.sizeOptions?.length === 1 ? "Size" : "Sizes"}: {product.sizes}</p>
+            {product.price ? <button className="add-button" type="button" aria-haspopup="dialog" onClick={() => setPickedProduct(product)}>{product.category === "Accessories" ? "Choose colour" : "Choose size"} <span aria-hidden="true">↗</span></button> : <a className="add-button" href={instagramChat} target="_blank" rel="noreferrer">Ask for price & sizes <span aria-hidden="true">↗</span></a>}
           </article>)}
         </div>
         <p className="catalog-note" data-reveal>Turquoise confirms stock and sizing on Instagram before your order is final.</p>
