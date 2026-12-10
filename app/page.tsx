@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import blackTurtleneckPhoto from "../public/products/turtleneck-black.jpg";
 import { ProductPicker, money, storefrontCategory, type Product } from "./product-picker";
 import { ShopDialog } from "./shop-dialog";
 
@@ -34,14 +35,14 @@ const belts: Product[] = [
 }));
 
 const turtlenecks: Product[] = [
-  { id: "turtleneck-black", colour: "Black" },
+  { id: "turtleneck-black", colour: "Black", image: blackTurtleneckPhoto.src },
   { id: "turtleneck-white", colour: "White" },
   { id: "turtleneck-charcoal", colour: "Charcoal" },
   { id: "turtleneck-navy", colour: "Navy" },
   { id: "turtleneck-light-grey", colour: "Light Grey" },
   { id: "turtleneck-rust-brown", colour: "Rust Brown" },
   { id: "turtleneck-royal-blue", colour: "Royal Blue" },
-].map(({ id, colour }) => ({
+].map(({ id, colour, image }) => ({
   id,
   name: `Premium Turtleneck T-shirt · ${colour}`,
   category: "Essentials",
@@ -50,7 +51,7 @@ const turtlenecks: Product[] = [
   sizes: "S–XL",
   sizeOptions: ["S", "M", "L", "XL"],
   note: "Soft fabric · long sleeves",
-  image: `/products/${id}.jpg`,
+  image: image ?? `/products/${id}.jpg`,
   imageAlt: `${colour} long-sleeve turtleneck T-shirt`,
   instagramPostUrl: `${instagram}p/DgxUtsMEjQh/`,
 }));
