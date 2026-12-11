@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import blackTurtleneckPhoto from "../public/products/turtleneck-black.jpg";
-import { ProductPicker, money, storefrontCategory, type Product } from "./product-picker";
+import { ProductPicker, ProductTitle, money, storefrontCategory, type Product } from "./product-picker";
 import { ShopDialog } from "./shop-dialog";
 
 const instagram = "https://www.instagram.com/turquoise.official.bd/";
@@ -460,7 +460,7 @@ export default function Home() {
             </button>
             <div className="product-info">
               <p className="product-category">{storefrontCategory[product.category]}{product.category === "Premium footwear" && <span className="premium-tag">Premium</span>}</p>
-              <h3>{product.name}</h3>
+              <ProductTitle product={product} />
               <div className="price-block">{product.price ? <><strong>{money(product.price)}</strong>{product.original && <><del>{money(product.original)}</del><span className="sale-tag">{Math.round((1 - product.price / product.original) * 100)}% off</span></>}</> : <strong>Ask for price</strong>}</div>
             </div>
             <p className="sizes">{product.sizeOptions?.length === 1 ? "Size" : "Sizes"}: {product.sizes}</p>

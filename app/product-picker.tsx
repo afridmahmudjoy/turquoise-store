@@ -69,6 +69,19 @@ const fitTip: Record<string, string> = {
 
 const productColour = (product: Product) => product.name.split(" · ")[1];
 
+const jeansTitlePattern = /^(Premium Quality|Export Leftover) (Straight-Cut Semi-Baggy Jeans) · (.+)$/;
+
+export function ProductTitle({ product, as: Heading = "h3", id }: { product: Product; as?: "h2" | "h3"; id?: string }) {
+  const jeans = product.category === "Denim" ? jeansTitlePattern.exec(product.name) : null;
+  if (!jeans) return <Heading id={id}>{product.name}</Heading>;
+
+  const [, label, title, colour] = jeans;
+  return <>
+    <p className="jeans-labels"><span>{label}</span><span>{colour}</span></p>
+    <Heading id={id}>{title}</Heading>
+  </>;
+}
+
 export function ProductPicker({
   initialProduct,
   variants,
@@ -116,7 +129,7 @@ export function ProductPicker({
           </div>}
         </div>
         <div className="picker-details">
-          <h2 id="product-picker-title">{product.name}</h2>
+          <ProductTitle product={product} as="h2" id="product-picker-title" />
           <div className="price-block picker-price">
             <strong>{product.price ? money(product.price) : "Ask for price"}</strong>
             {product.original && <del>{money(product.original)}</del>}

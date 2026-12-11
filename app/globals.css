@@ -619,6 +619,10 @@ html.reveal-ready [data-reveal].is-visible {
 .collection .product-category, .picker-header .product-category { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 7px; margin: 0; font-size: 10px; }
 .premium-tag { padding: 2px 5px; border-radius: 4px; background: #eef2f8; color: var(--ink); font-size: 10px; letter-spacing: 0; text-transform: none; }
 .collection .product-info h3 { margin: 0; font-size: clamp(15px, 1.7vw, 21px); line-height: 1.2; }
+.jeans-labels { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; color: var(--ink-soft); font-size: 11px; line-height: 1.25; }
+.jeans-labels span { padding: 2px 6px; border-radius: 4px; background: #f0f2f5; }
+.jeans-labels span:first-child { font-weight: 600; }
+.picker-details .jeans-labels { margin-bottom: 6px; }
 .collection .price-block, .picker-price { flex-flow: row wrap; align-items: baseline; gap: 5px 8px; }
 .collection .price-block strong, .picker-price strong { color: var(--ink); font-size: 16px; }
 .collection .price-block del, .picker-price del { color: var(--ink-soft); font-size: 12px; }
