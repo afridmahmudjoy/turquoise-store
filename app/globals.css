@@ -607,7 +607,11 @@ html.reveal-ready [data-reveal].is-visible {
 .catalog-filter-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 46px; padding: 0 12px; border: 1px solid #ccd9df; border-radius: 8px; color: var(--ink); background: #fff; font-size: 13px; font-weight: 600; }
 .catalog-filter-toggle[aria-expanded="true"] { border-color: var(--ink); color: white; background: var(--ink); }
 .catalog-filter-count { font-variant-numeric: tabular-nums; }
-.catalog-filter-toggle[aria-expanded="true"] + .catalog-options { display: grid; }
+.catalog-filter-toggle[aria-expanded="true"] ~ .catalog-options { display: grid; }
+.catalog-selected { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 6px 8px; min-width: 0; }
+.catalog-selected button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border: 1px solid #bedbd6; border-radius: 999px; color: #184b45; background: #eaf5f2; font-size: 12px; font-weight: 600; }
+.catalog-selected button:hover { border-color: #739d95; background: #dff0eb; }
+.catalog-selected button span { font-size: 16px; line-height: 1; }
 .catalog-fields label { display: grid; gap: 6px; min-width: 0; color: var(--ink); font-size: 12px; font-weight: 600; }
 .catalog-input { position: relative; display: block; }
 .catalog-input svg { position: absolute; inset: 50% auto auto 12px; translate: 0 -50%; color: var(--muted); pointer-events: none; }

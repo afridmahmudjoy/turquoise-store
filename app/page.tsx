@@ -279,6 +279,7 @@ export default function Home() {
   const [sizeFilter, setSizeFilter] = useState("");
   const [sort, setSort] = useState("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterToggleRef = useRef<HTMLButtonElement>(null);
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [pickedProduct, setPickedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -308,6 +309,10 @@ export default function Home() {
   }, [activeCategory, colourFilter, query, sizeFilter, sort]);
   const canResetFilters = activeCategory !== "All" || !!query || !!colourFilter || !!sizeFilter || sort !== "featured";
   const activeOptions = Number(Boolean(colourFilter)) + Number(Boolean(sizeFilter)) + Number(sort !== "featured");
+  const selectedFilters = [
+    { label: "Colour", value: colourFilter, clear: () => setColourFilter("") },
+    { label: "Size", value: sizeFilter, clear: () => setSizeFilter("") },
+  ].filter(({ value }) => value);
 
   function resetFilters() {
     setActiveCategory("All");
@@ -521,9 +526,21 @@ export default function Home() {
                 <input type="search" placeholder="Jeans, boots…" value={query} onChange={(event) => setQuery(event.target.value)} />
               </span>
             </label>
-            <button className="catalog-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="catalog-options" onClick={() => setFiltersOpen((open) => !open)}>
+            <button ref={filterToggleRef} className="catalog-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="catalog-options" onClick={() => setFiltersOpen((open) => !open)}>
               Filters{activeOptions > 0 && <span className="catalog-filter-count"> ({activeOptions})</span>}
             </button>
+            {selectedFilters.length > 0 && (
+              <div className="catalog-selected" role="group" aria-label="Selected filters">
+                {selectedFilters.map(({ label, value, clear }) => (
+                  <button key={label} type="button" aria-label={`Remove ${label.toLowerCase()} filter: ${value}`} onClick={(event) => {
+                    if (event.detail === 0) filterToggleRef.current?.focus({ preventScroll: true });
+                    clear();
+                  }}>
+                    {label}: {value}<span aria-hidden="true">×</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="catalog-options" id="catalog-options">
               <label>
                 <span>Colour</span>
