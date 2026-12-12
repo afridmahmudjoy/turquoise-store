@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import blackTurtleneckPhoto from "../public/products/turtleneck-black.jpg";
-import { ProductPicker, ProductTitle, money, storefrontCategory, type Product } from "./product-picker";
+import { ProductPicker, ProductTitle, money, sizeOptions, storefrontCategory, type Product } from "./product-picker";
 import { ShopDialog } from "./shop-dialog";
 
 const instagram = "https://www.instagram.com/turquoise.official.bd/";
@@ -124,6 +124,35 @@ const products: Product[] = [
 ];
 
 const categories = ["All", "Tops", "Bottoms", "Footwear", "Accessories"] as const;
+const colourFamilies = [
+  ["Black", /\bblack\b/],
+  ["White", /\bwhite\b/],
+  ["Grey", /\b(grey|charcoal|ash)\b/],
+  ["Blue", /\b(blue|navy|aqua)\b/],
+  ["Green", /\b(green|olive)\b/],
+  ["Brown", /\b(brown|chocolate)\b/],
+  ["Beige", /\bbeige\b/],
+  ["Maroon", /\bmaroon\b/],
+] as const;
+
+function searchText(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\bgray\b/g, "grey");
+}
+
+const catalog = products.map((product) => ({
+  product,
+  category: storefrontCategory[product.category],
+  colours: colourFamilies.filter(([, pattern]) => pattern.test(searchText(product.name))).map(([colour]) => colour),
+  sizes: sizeOptions(product),
+  search: searchText([product.name, storefrontCategory[product.category], product.note, product.imageAlt].join(" ")),
+}));
+const catalogColours = colourFamilies.map(([colour]) => colour).filter((colour) => catalog.some((item) => item.colours.includes(colour)));
+const clothingSizes = ["XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+const catalogSizes = Array.from(new Set(catalog.flatMap((item) => item.sizes))).sort((a, b) => {
+  const rank = (size: string) => clothingSizes.includes(size) ? clothingSizes.indexOf(size) : (Number(size) || Infinity);
+  return rank(a) - rank(b) || a.localeCompare(b);
+});
+
 const colourGroups = [
   belts.map(({ id }) => id),
   turtlenecks.map(({ id }) => id),
@@ -245,6 +274,10 @@ function BowlAtmosphere() {
 
 export default function Home() {
   const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>("All");
+  const [query, setQuery] = useState("");
+  const [colourFilter, setColourFilter] = useState("");
+  const [sizeFilter, setSizeFilter] = useState("");
+  const [sort, setSort] = useState("featured");
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [pickedProduct, setPickedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -257,7 +290,30 @@ export default function Home() {
   const [suggestion, setSuggestion] = useState({ product: "", details: "", method: "email", contact: "" });
   const [suggestionHref, setSuggestionHref] = useState("");
 
-  const visibleProducts = useMemo(() => activeCategory === "All" ? products : products.filter((product) => storefrontCategory[product.category] === activeCategory), [activeCategory]);
+  const visibleProducts = useMemo(() => {
+    const terms = searchText(query).split(" ").filter(Boolean);
+    const matches = catalog.filter((item) =>
+      (activeCategory === "All" || item.category === activeCategory) &&
+      (!colourFilter || item.colours.some((colour) => colour === colourFilter)) &&
+      (!sizeFilter || item.sizes.includes(sizeFilter)) &&
+      terms.every((term) => item.search.includes(term))
+    ).map(({ product }) => product);
+
+    if (sort !== "featured") {
+      const direction = sort === "price-asc" ? 1 : -1;
+      matches.sort((a, b) => a.price == null ? Number(b.price != null) : b.price == null ? -1 : direction * (a.price - b.price));
+    }
+    return matches;
+  }, [activeCategory, colourFilter, query, sizeFilter, sort]);
+  const canResetFilters = activeCategory !== "All" || !!query || !!colourFilter || !!sizeFilter || sort !== "featured";
+
+  function resetFilters() {
+    setActiveCategory("All");
+    setQuery("");
+    setColourFilter("");
+    setSizeFilter("");
+    setSort("featured");
+  }
   const cartItems = Object.entries(cart);
   const cartQuantity = cartItems.reduce((sum, [, line]) => sum + line.quantity, 0);
   const subtotal = cartItems.reduce((sum, [, { product, quantity }]) => sum + (product.price || 0) * quantity, 0);
@@ -451,8 +507,48 @@ export default function Home() {
       <section className="collection section" id="collection">
         <p className="collection-offer">50% off sitewide</p>
         <div className="section-heading" data-reveal><div><p className="eyebrow">CURATED FOR YOUR EVERYDAY</p><h2>Find your <span className="serif-italic">fit.</span></h2></div><p>Explore the styles currently available at Turquoise.</p></div>
-        <div className="filters" aria-label="Filter products" data-reveal>{categories.map((category) => <button key={category} aria-pressed={activeCategory === category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}</div>
-        <p className="fit-help" data-reveal>Need help choosing a fit? <a href={instagramChat} target="_blank" rel="noreferrer">Ask us on Instagram ↗</a></p>
+        <div className="catalog-toolbar" role="search" aria-label="Shop the collection">
+          <div className="filters" role="group" aria-label="Product category">
+            {categories.map((category) => <button key={category} type="button" aria-pressed={activeCategory === category} className={activeCategory === category ? "filter active" : "filter"} onClick={() => setActiveCategory(category)}>{category}</button>)}
+          </div>
+          <div className="catalog-fields">
+            <label className="catalog-search">
+              <span>Search products</span>
+              <span className="catalog-input">
+                <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75" /><path d="m12 12 4 4" /></svg>
+                <input type="search" placeholder="Try jeans or Chelsea boots" value={query} onChange={(event) => setQuery(event.target.value)} />
+              </span>
+            </label>
+            <label>
+              <span>Colour</span>
+              <select value={colourFilter} onChange={(event) => setColourFilter(event.target.value)}>
+                <option value="">All colours</option>
+                {catalogColours.map((colour) => <option key={colour}>{colour}</option>)}
+              </select>
+            </label>
+            <label>
+              <span>Size</span>
+              <select value={sizeFilter} onChange={(event) => setSizeFilter(event.target.value)}>
+                <option value="">All sizes</option>
+                {catalogSizes.map((size) => <option key={size}>{size}</option>)}
+              </select>
+            </label>
+            <label className="catalog-sort">
+              <span>Sort by</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div className="catalog-summary">
+          <p role="status">{visibleProducts.length} {visibleProducts.length === 1 ? "product" : "products"}</p>
+          {canResetFilters && <button type="button" onClick={resetFilters}>Clear filters</button>}
+          <p className="fit-help">Need help choosing a fit? <a href={instagramChat} target="_blank" rel="noreferrer">Ask us on Instagram ↗</a></p>
+        </div>
+        {visibleProducts.length === 0 && <p className="catalog-empty">No products match. Try a different search or clear the filters.</p>}
         <div className="product-grid">
           {visibleProducts.map((product) => <article className={`product-card${product.id.startsWith("chunky-") ? " product-card-featured-footwear" : ""}`} data-reveal key={product.id}>
             <button className="product-art" type="button" aria-haspopup="dialog" onClick={() => setPickedProduct(product)} aria-label={"View " + product.name}>

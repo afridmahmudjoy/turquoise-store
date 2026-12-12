@@ -31,7 +31,7 @@ export type Product = {
 
 export const money = (amount: number) => "৳" + amount.toLocaleString("en-BD");
 
-function sizeOptions(product: Product) {
+export function sizeOptions(product: Product) {
   if (product.sizeOptions) return product.sizeOptions;
   if (product.category === "Essentials") return ["S", "M", "L", "XL", "XXL"];
   if (product.category === "Denim") return ["30", "32", "34", "36", "38"];
