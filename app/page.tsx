@@ -278,6 +278,7 @@ export default function Home() {
   const [colourFilter, setColourFilter] = useState("");
   const [sizeFilter, setSizeFilter] = useState("");
   const [sort, setSort] = useState("featured");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [cart, setCart] = useState<Record<string, CartLine>>({});
   const [pickedProduct, setPickedProduct] = useState<Product | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
@@ -306,6 +307,7 @@ export default function Home() {
     return matches;
   }, [activeCategory, colourFilter, query, sizeFilter, sort]);
   const canResetFilters = activeCategory !== "All" || !!query || !!colourFilter || !!sizeFilter || sort !== "featured";
+  const activeOptions = Number(Boolean(colourFilter)) + Number(Boolean(sizeFilter)) + Number(sort !== "featured");
 
   function resetFilters() {
     setActiveCategory("All");
@@ -516,31 +518,36 @@ export default function Home() {
               <span>Search products</span>
               <span className="catalog-input">
                 <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><circle cx="8.5" cy="8.5" r="4.75" /><path d="m12 12 4 4" /></svg>
-                <input type="search" placeholder="Try jeans or Chelsea boots" value={query} onChange={(event) => setQuery(event.target.value)} />
+                <input type="search" placeholder="Jeans, boots…" value={query} onChange={(event) => setQuery(event.target.value)} />
               </span>
             </label>
-            <label>
-              <span>Colour</span>
-              <select value={colourFilter} onChange={(event) => setColourFilter(event.target.value)}>
-                <option value="">All colours</option>
-                {catalogColours.map((colour) => <option key={colour}>{colour}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>Size</span>
-              <select value={sizeFilter} onChange={(event) => setSizeFilter(event.target.value)}>
-                <option value="">All sizes</option>
-                {catalogSizes.map((size) => <option key={size}>{size}</option>)}
-              </select>
-            </label>
-            <label className="catalog-sort">
-              <span>Sort by</span>
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
-                <option value="featured">Featured</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-              </select>
-            </label>
+            <button className="catalog-filter-toggle" type="button" aria-expanded={filtersOpen} aria-controls="catalog-options" onClick={() => setFiltersOpen((open) => !open)}>
+              Filters{activeOptions > 0 && <span className="catalog-filter-count"> ({activeOptions})</span>}
+            </button>
+            <div className="catalog-options" id="catalog-options">
+              <label>
+                <span>Colour</span>
+                <select value={colourFilter} onChange={(event) => setColourFilter(event.target.value)}>
+                  <option value="">All colours</option>
+                  {catalogColours.map((colour) => <option key={colour}>{colour}</option>)}
+                </select>
+              </label>
+              <label>
+                <span>Size</span>
+                <select value={sizeFilter} onChange={(event) => setSizeFilter(event.target.value)}>
+                  <option value="">All sizes</option>
+                  {catalogSizes.map((size) => <option key={size}>{size}</option>)}
+                </select>
+              </label>
+              <label className="catalog-sort">
+                <span>Sort by</span>
+                <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                  <option value="featured">Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                </select>
+              </label>
+            </div>
           </div>
         </div>
         <div className="catalog-summary">
