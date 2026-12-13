@@ -10,6 +10,7 @@ const instagram = "https://www.instagram.com/turquoise.official.bd/";
 const whatsappBusinessNumber = "8801815699554";
 const instagramChat = "https://ig.me/m/turquoise.official.bd";
 const deliveryRates = { insideDhaka: 70, outsideDhaka: 120 };
+const winterSaleDismissedKey = "turquoise:winter-sale-2026-dismissed";
 
 const belts: Product[] = [
   { id: "woven-belt-black", colour: "Black", post: "DgxNJycEmK2" },
@@ -273,6 +274,7 @@ function BowlAtmosphere() {
 }
 
 export default function Home() {
+  const [winterSaleOpen, setWinterSaleOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState<(typeof categories)[number]>("All");
   const [query, setQuery] = useState("");
   const [colourFilter, setColourFilter] = useState("");
@@ -291,6 +293,23 @@ export default function Home() {
   const [copying, setCopying] = useState(false);
   const [suggestion, setSuggestion] = useState({ product: "", details: "", method: "email", contact: "" });
   const [suggestionHref, setSuggestionHref] = useState("");
+
+  useEffect(() => {
+    try {
+      setWinterSaleOpen(sessionStorage.getItem(winterSaleDismissedKey) !== "1");
+    } catch {
+      setWinterSaleOpen(true);
+    }
+  }, []);
+
+  function dismissWinterSale() {
+    setWinterSaleOpen(false);
+    try {
+      sessionStorage.setItem(winterSaleDismissedKey, "1");
+    } catch {
+      // The popup still closes when session storage is unavailable.
+    }
+  }
 
   const visibleProducts = useMemo(() => {
     const terms = searchText(query).split(" ").filter(Boolean);
@@ -647,6 +666,14 @@ export default function Home() {
         <div className="footer-main" data-reveal><div><a className="wordmark footer-wordmark" href="#home"><Image className="wordmark-type" src="/turquoise-wordmark.png" alt="TURQUOISE" width={150} height={24} unoptimized /><sup>®</sup></a><p>Wear Bold, Wear <span className="brand-wordmark footer-brand-wordmark" role="img" aria-label="TURQUOISE" />.<br />Made for the way you move.</p></div><div className="footer-links"><a href="#collection">Shop styles ↗</a><a href="#suggestions">Suggest a product ↗</a><a href={instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href="https://www.facebook.com/567799846425965" target="_blank" rel="noreferrer">Facebook ↗</a></div></div>
         <div className="footer-bottom" data-reveal><span>© {new Date().getFullYear()} TURQUOISE BANGLADESH</span><span>Nationwide delivery · 7-day exchange</span></div>
       </footer>
+
+      {winterSaleOpen && <ShopDialog titleId="winter-sale-title" className="winter-sale-popup" onClose={dismissWinterSale}>
+        <h2 id="winter-sale-title" hidden>Winter Sale · Flat 50% Off</h2>
+        <button type="button" className="close-button" aria-label="Close winter sale" onClick={dismissWinterSale}>×</button>
+        <a href="#collection" onClick={dismissWinterSale} aria-label="Shop the winter sale">
+          <Image src="/winter-sale-50-off.webp" alt="" width={960} height={960} unoptimized />
+        </a>
+      </ShopDialog>}
 
       {pickedProduct && <ProductPicker
         initialProduct={pickedProduct}
