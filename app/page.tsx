@@ -73,9 +73,14 @@ const products: Product[] = [
       "XXL"
     ],
     "note": "Boxy fit · PU leather · zip front · snap-button cuffs",
-    "image": "/products/boxy-pu-jacket-black-model.webp",
-    "imageAlt": "Model wearing the black boxy PU leather jacket with the zipper open",
+    "image": "/products/boxy-pu-jacket-black-cover.webp",
+    "imageAlt": "Black boxy PU leather jacket new arrival promotion, 50% off",
     "detailPhotos": [
+      {
+        "label": "On model",
+        "src": "/products/boxy-pu-jacket-black-model.webp",
+        "alt": "Model wearing the black boxy PU leather jacket with the zipper open"
+      },
       {
         "label": "Front view",
         "src": "/products/boxy-pu-jacket-black-front.webp",
