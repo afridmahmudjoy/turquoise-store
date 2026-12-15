@@ -187,40 +187,54 @@ function BowlAtmosphere() {
     const statementAccent = [63, 124, 255];
     const statementFinal = [16, 33, 61];
     const statementLetters = Array.from(document.querySelectorAll<HTMLElement>(".statement-letter"));
+    const statement = document.querySelector<HTMLElement>(".bowl-statement");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const previous = statementLetters.map(() => -1);
     let frame = 0;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastProgress = -1;
+    let lastScroll = -1;
 
     const update = () => {
       frame = 0;
       const viewportHeight = window.innerHeight || 1;
-      const q = window.scrollY / viewportHeight;
-      let width = stops[0][1];
-      let height = stops[0][2];
-      for (let i = 0; i < stops.length - 1; i++) {
-        const left = stops[i];
-        const right = stops[i + 1];
-        if (q >= left[0] && q <= right[0]) {
-          const progress = (q - left[0]) / (right[0] - left[0]);
-          width = mix(left[1], right[1], progress);
-          height = mix(left[2], right[2], progress);
-          break;
-        }
-        if (q > stops[stops.length - 1][0]) {
-          width = stops[stops.length - 1][1];
-          height = stops[stops.length - 1][2];
-        }
-      }
-      const intro = reducedMotion ? 1 : smooth(performance.now() / 900);
-      glow.style.setProperty("--bowl-width", `${mix(0, width, intro)}vw`);
-      glow.style.setProperty("--bowl-height", `${mix(0, height, intro)}vh`);
-      glow.style.setProperty("--bowl-opacity", String(1 - smooth((q - 3.05) / 0.55)));
+      const q = clamp(window.scrollY / viewportHeight, 0, 3.6);
+      const reduced = motion.matches;
+      if (q === 3.6 && lastScroll === q && lastProgress === 1) return;
 
-      const statementSection = document.querySelector<HTMLElement>(".bowl-statement");
-      const statementBounds = statementSection?.getBoundingClientRect();
-      const statementRange = Math.max((statementBounds?.height ?? viewportHeight) - viewportHeight, 1);
-      const statementProgress = reducedMotion ? 1 : clamp(-(statementBounds?.top ?? 0) / statementRange);
+      // Read geometry before writing any styles.
+      const bounds = statement?.getBoundingClientRect();
+      const statementProgress = reduced || !bounds ? 1 :
+        clamp(-bounds.top / Math.max(bounds.height - viewportHeight, 1));
+
+      if (q !== lastScroll) {
+        lastScroll = q;
+        const position = reduced ? 0 : q;
+        let width = stops[0][1];
+        let height = stops[0][2];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const left = stops[i];
+          const right = stops[i + 1];
+          if (position >= left[0] && position <= right[0]) {
+            const progress = (position - left[0]) / (right[0] - left[0]);
+            width = mix(left[1], right[1], progress);
+            height = mix(left[2], right[2], progress);
+            break;
+          }
+          if (position > stops[stops.length - 1][0]) {
+            width = stops[stops.length - 1][1];
+            height = stops[stops.length - 1][2];
+          }
+        }
+        glow.style.transform = `translateX(-50%) scale(${width / 100}, ${height / 100})`;
+        glow.style.opacity = String(1 - smooth((q - 3.05) / 0.55));
+      }
+
+      if (lastProgress === statementProgress) return;
+      lastProgress = statementProgress;
       statementLetters.forEach((letter, index) => {
         const reveal = clamp((statementProgress * 1.16 - index / Math.max(statementLetters.length, 1)) / 0.16);
+        if (previous[index] === reveal) return;
+        previous[index] = reveal;
         let color = [255, 255, 255];
         let blur = 8;
         let opacity = 0;
@@ -238,15 +252,21 @@ function BowlAtmosphere() {
         }
         letter.style.opacity = String(opacity);
         letter.style.color = `rgb(${color.map(Math.round).join(",")})`;
-        letter.style.filter = `blur(${blur.toFixed(2)}px)`;
+        letter.style.filter = blur && opacity ? `blur(${blur.toFixed(2)}px)` : "none";
       });
     };
 
     const scheduleUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const resetMotion = () => {
+      lastScroll = -1;
+      scheduleUpdate();
+    };
+    motion.addEventListener("change", resetMotion);
     scheduleUpdate();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
     return () => {
+      motion.removeEventListener("change", resetMotion);
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
@@ -257,6 +277,13 @@ function BowlAtmosphere() {
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       entry.target.classList.toggle("is-visible", entry.isIntersecting);
     }), { threshold: 0.08, rootMargin: "-4% 0px -8% 0px" });
+    const loops = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("motion-paused", !entry.isIntersecting);
+      }
+    });
+    document.querySelectorAll(".hero, .feature-logo, .suggestion-form, .trust-track, .ticker-track")
+      .forEach((element) => loops.observe(element));
     document.documentElement.classList.add("reveal-ready");
     const observeReveals = (root: ParentNode) => root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((target) => observer.observe(target));
     observeReveals(document);
@@ -267,10 +294,16 @@ function BowlAtmosphere() {
       }
     })));
     mutations.observe(document.querySelector("#collection .product-grid") ?? document.body, { childList: true });
-    return () => { observer.disconnect(); mutations.disconnect(); document.documentElement.classList.remove("reveal-ready"); };
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      loops.disconnect();
+      document.querySelectorAll(".motion-paused").forEach((el) => el.classList.remove("motion-paused"));
+      document.documentElement.classList.remove("reveal-ready");
+    };
   }, []);
 
-  return <div ref={glowRef} className="bowl-glow" aria-hidden="true" />;
+  return <div className="bowl-glow" aria-hidden="true"><div ref={glowRef} className="bowl-light" /></div>;
 }
 
 export default function Home() {
