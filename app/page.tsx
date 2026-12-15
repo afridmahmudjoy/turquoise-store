@@ -58,6 +58,82 @@ const turtlenecks: Product[] = [
 }));
 
 const products: Product[] = [
+  {
+    "id": "boxy-pu-jacket-black",
+    "name": "Boxy Fit PU Leather Jacket · Black",
+    "category": "Essentials",
+    "price": 1499,
+    "original": 2998,
+    "sizes": "S–XXL",
+    "sizeOptions": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "note": "Boxy fit · PU leather · zip front · snap-button cuffs",
+    "image": "/products/boxy-pu-jacket-black-model.webp",
+    "imageAlt": "Model wearing the black boxy PU leather jacket with the zipper open",
+    "detailPhotos": [
+      {
+        "label": "Front view",
+        "src": "/products/boxy-pu-jacket-black-front.webp",
+        "alt": "Front view of the black boxy PU leather jacket"
+      },
+      {
+        "label": "Left angle",
+        "src": "/products/boxy-pu-jacket-black-left.webp",
+        "alt": "Left three-quarter view of the jacket"
+      },
+      {
+        "label": "Right angle",
+        "src": "/products/boxy-pu-jacket-black-right.webp",
+        "alt": "Right three-quarter view of the jacket"
+      },
+      {
+        "label": "Collar and zip",
+        "src": "/products/boxy-pu-jacket-black-collar.webp",
+        "alt": "Collar and zipper detail"
+      },
+      {
+        "label": "Pocket and hem",
+        "src": "/products/boxy-pu-jacket-black-pocket.webp",
+        "alt": "Pocket and gathered hem detail"
+      },
+      {
+        "label": "Snap cuff",
+        "src": "/products/boxy-pu-jacket-black-cuff.webp",
+        "alt": "Snap-button cuff detail"
+      },
+      {
+        "label": "Back view",
+        "src": "/products/boxy-pu-jacket-black-back.webp",
+        "alt": "Full back view of the jacket"
+      },
+      {
+        "label": "Angled detail",
+        "src": "/products/boxy-pu-jacket-black-focus-angle.webp",
+        "alt": "Angled focus-blur jacket view"
+      },
+      {
+        "label": "Zipper close-up",
+        "src": "/products/boxy-pu-jacket-black-focus-collar.webp",
+        "alt": "Focus-blur collar and zipper"
+      },
+      {
+        "label": "Hem close-up",
+        "src": "/products/boxy-pu-jacket-black-focus-pocket.webp",
+        "alt": "Focus-blur pocket and hem"
+      },
+      {
+        "label": "Cuff close-up",
+        "src": "/products/boxy-pu-jacket-black-focus-cuff.webp",
+        "alt": "Focus-blur snap cuff"
+      }
+    ],
+    "instagramPostUrl": "https://www.instagram.com/p/Dg95icTEkfa/"
+  },
   ...belts,
   ...turtlenecks,
   { id: "chunky-chelsea-boots-black-dec-2026", name: "Chunky Chelsea Boots · Black", category: "Premium footwear", price: 1950, original: 3900, sizes: "40–44", note: "100% genuine leather · 2-inch elevated heel · easy slip-on", image: "/products/chunky-chelsea-boots-black.jpg", imageAlt: "Black genuine leather chunky Chelsea boots with an elevated sole", instagramPostUrl: "https://www.instagram.com/p/DgdgVshkyLz/" },
